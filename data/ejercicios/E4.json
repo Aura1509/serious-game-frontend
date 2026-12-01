@@ -1,0 +1,50 @@
+{
+  "id": "E4",
+  "titulo": "Un botón sin fondo ni espacio",
+  "estudiante": "Natalia",
+  "tema": "css",
+  "previo": false,
+  "editable": "css",
+  "base": {
+    "html": "<h2>Charla sobre accesibilidad web</h2>\n<p>Martes a las 10 de la mañana en el auditorio de Ingeniería.</p>\n<button type=\"button\" class=\"inscribirme\">Inscribirme</button>",
+    "css": ".inscribirme {\n  color: #ffffff;\n  border: 0;\n  border-radius: 8px;\n  font-size: 1rem;\n  font-weight: 700;\n}",
+    "js": ""
+  },
+  "peticion": "Mi botón de Inscribirme quedó horrible: la letra blanca casi no se ve y el texto está apretado contra los bordes. Me dijeron que le faltan dos propiedades, pero no sé cuáles.",
+  "consigna": "Al botón le faltan el color de fondo y el espacio interior. Dale un fondo azul #1a4fd6, para que la letra blanca contraste, y un espacio interior de 10px arriba y abajo y de 20px a los lados. Luego pulsa Ejecutar.",
+  "criterios": [
+    {
+      "tipo": "estilo",
+      "selector": ".inscribirme",
+      "propiedad": "background-color",
+      "valor": "rgb(26, 79, 214)",
+      "grupo": "fondo",
+      "mensaje": "El botón sigue sin el fondo azul: la propiedad del color de fondo es background-color y el color es #1a4fd6."
+    },
+    {
+      "tipo": "estilo",
+      "selector": ".inscribirme",
+      "propiedad": "padding-top",
+      "valor": "10px",
+      "grupo": "espacio",
+      "mensaje": "Falta el espacio interior: la propiedad padding deja aire entre el texto y los bordes, 10px arriba y abajo y 20px a los lados."
+    },
+    {
+      "tipo": "estilo",
+      "selector": ".inscribirme",
+      "propiedad": "padding-left",
+      "valor": "20px",
+      "grupo": "espacio",
+      "mensaje": "El espacio interior de los lados debe ser de 20px: en padding, el primer valor es arriba y abajo y el segundo, los lados."
+    }
+  ],
+  "pista": "El fondo se escribe background-color: #1a4fd6; y el espacio interior, padding: 10px 20px; (primero arriba y abajo, luego los lados).",
+  "exito": "El botón ya tiene fondo azul y espacio interior: la letra blanca contrasta y se lee bien.",
+  "gracias": "¡Gracias! Ya parece un botón de verdad. Me quedó claro: el padding es el espacio por dentro, y el fondo tiene que contrastar con el color de la letra.",
+  "despues": [
+    "¡Mira mi botón! Ya parece de verdad y se lee perfecto.",
+    "Le voy a poner el mismo estilo a todos los botones de mi página.",
+    "Si te gusta el diseño, el edificio CSS te va a encantar cuando lo abran."
+  ],
+  "solucion": ".inscribirme {\n  background-color: #1a4fd6;\n  color: #ffffff;\n  padding: 10px 20px;\n  border: 0;\n  border-radius: 8px;\n  font-size: 1rem;\n  font-weight: 700;\n}"
+}

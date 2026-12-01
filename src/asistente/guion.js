@@ -54,7 +54,7 @@ export function saludo(superado) {
     },
     {
       texto: superado
-        ? 'Ya superaste el reto H1. Sigue explorando: los demás retos llegarán pronto.'
+        ? 'Ya superaste el reto H1. Los siguientes te esperan en las aulas del edificio HTML: sigue la columna de luz amarilla.'
         : 'La Facultad necesita su cartelera web y tú la vas a construir. Empieza por el edificio HTML, a la izquierda de la plaza.',
       anunciar: true,
     },
@@ -85,7 +85,7 @@ export function consejoDeLugar(info) {
   return null;
 }
 
-export function consejoPedido({ info, superado }) {
+export function consejoPedido({ info, superado, siguiente }) {
   if (info?.tipo === 'charla') {
     return {
       texto: `Es ${info.persona.nombre}, ${info.persona.rol}. Pulsa Espacio para hablar.`,
@@ -98,6 +98,8 @@ export function consejoPedido({ info, superado }) {
   if (info) {
     return { texto: `${info.lugar}. Pulsa Enter para ${info.accion.toLowerCase()}.`, anunciar: true };
   }
+  if (superado && siguiente)
+    return { texto: siguiente, gesto: 'senalar', anunciar: true, expresion: 'feliz' };
   if (superado) {
     const consejo = CONSEJOS.find(({ id }) => id === 'personas');
     return { texto: `Ya superaste el reto H1. ${consejo.texto}`, anunciar: true, expresion: 'feliz' };
@@ -127,6 +129,26 @@ export function mensajesDeTeoria(parte, numero = 1, total = 1) {
   if (parte.ejemplo)
     lista.push({ texto: 'Mira este ejemplo:', ejemplo: parte.ejemplo, etiqueta, duracion: 7500 });
   return lista;
+}
+
+export function mensajesDelCortocircuito(alEmpezar, { otra = false } = {}) {
+  return [
+    {
+      texto: otra
+        ? '¡Zzzt! Otro cor-to-cir-cui-to... ahora se perdieron otras eti-que-tas.'
+        : 'Listo, voy a guardar la cartelera del edificio... ¡Zzzt! Mi con-fi-gu-ra-ción está... ¡mal! ¡Se perdieron eti-que-tas!',
+      expresion: 'averiado',
+      etiqueta: 'Cortocircuito',
+      duracion: 5000,
+      alEmpezar,
+    },
+    {
+      texto:
+        'Las etiquetas que cayeron están en tu panel, pero no sé dónde iba cada una. Compara el código con la cartelera del tablero y vuelve a ponerlas.',
+      expresion: 'preocupado',
+      etiqueta: 'Cortocircuito',
+    },
+  ];
 }
 
 export function pistasDisponibles(parte, fallos) {

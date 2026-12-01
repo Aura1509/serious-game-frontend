@@ -36,7 +36,8 @@ describe('personas del campus', () => {
 
   it('crea caminantes y personas sentadas en las bancas', () => {
     const lista = crearPersonas({ rutas: [ruta], bancas, cantidad: 3 });
-    const esperados = [...PERSONAJES.slice(0, 3), ...SENTADOS].map((datos) => datos.nombre);
+    const comunes = bancas.filter((banca) => !banca.entrada).length;
+    const esperados = [...PERSONAJES.slice(0, 3), ...SENTADOS.slice(0, comunes)].map((datos) => datos.nombre);
     expect(lista.map((persona) => persona.datos.nombre)).toEqual(esperados);
     expect(lista.at(-1).tipo).toBe('sentada');
     expect(lista[0].tipo).toBe('silla');
@@ -53,6 +54,43 @@ describe('personas del campus', () => {
     for (let i = 0; i < 30; i++) moverPersonas(lista, cerca, null, 1 / 30, false, persona.id);
     expect(persona.grupo.position.distanceTo(quieta)).toBeLessThan(0.05);
     expect(persona.hablar).toBeGreaterThan(0.6);
+  });
+
+  it('no se amontonan: guardan distancia, caminan por su derecha y rodean a quien está quieto', () => {
+    const recta = { puntos: [new THREE.Vector3(0, 0, 0), new THREE.Vector3(40, 0, 0)], vuelta: false };
+    const lista = crearPersonas({ rutas: [recta], bancas: [], cantidad: 6 });
+    const [sofia, mariana, daniel, nicolas, valentina, andres] = lista;
+    const poner = (persona, x, sentido, velocidad, espera = 0) => {
+      persona.grupo.position.set(x, 0, 0);
+      Object.assign(persona, { tramo: 0, sentido, velocidad, espera });
+    };
+    poner(mariana, 12, 1, 1);
+    poner(valentina, 11.4, 1, 1.4);
+    poner(daniel, 8, 1, 0.9);
+    poner(nicolas, 28, -1, 1.2);
+    poner(sofia, 25, -1, 0.9);
+    poner(andres, 20, 1, 1.1, 100);
+    const lejos = new THREE.Vector3(100, 0, 100);
+    let holgura = Infinity;
+    for (let paso = 0; paso < 360; paso++) {
+      moverPersonas(lista, lejos, null, 1 / 30, false, null);
+      if (paso < 30) continue;
+      for (const [i, a] of lista.entries()) {
+        for (const b of lista.slice(i + 1)) {
+          const distancia = a.grupo.position.distanceTo(b.grupo.position);
+          holgura = Math.min(holgura, distancia - a.obstaculo.radio - b.obstaculo.radio);
+        }
+      }
+    }
+    expect(holgura).toBeGreaterThan(0);
+    for (const persona of [mariana, valentina]) {
+      expect(persona.grupo.position.x).toBeGreaterThan(21);
+      expect(persona.grupo.position.z).toBeGreaterThan(0.2);
+    }
+    for (const persona of [nicolas, sofia]) {
+      expect(persona.grupo.position.x).toBeLessThan(19);
+      expect(persona.grupo.position.z).toBeLessThan(-0.2);
+    }
   });
 
   it('encuentra a la persona cercana y describe la conversación', () => {

@@ -1,0 +1,309 @@
+{
+  "id": "HF",
+  "edificio": "html",
+  "lugar": "Edificio HTML · Piso 3 · Vestíbulo (reto del edificio)",
+  "titulo": "El cortocircuito",
+  "contenido": "Repaso del edificio: regiones y contenedores, títulos y listas, enlaces, imágenes y texto alternativo",
+  "ra": "RA-F1",
+  "complemento": false,
+  "editable": "html",
+  "lectura": true,
+  "repaso": [
+    "Este es el reto final del edificio HTML. Antes de guardar la cartelera, repasemos las tres aulas.",
+    "En el aula 1 viste las regiones header, nav, main, aside y footer, y que article, section y div no significan lo mismo.",
+    "En el aula 2, un solo h1 y un h2 por sección, ul cuando el orden no importa y ol cuando sí, y enlaces con href hacia un id que exista.",
+    "En el aula 3, el alt: lo que oye quien no puede ver la foto, sin «imagen de» ni el nombre del archivo."
+  ],
+  "base": {
+    "html": "<header>\n  <h1>Cartelera de la Facultad de Ingeniería</h1>\n  <p>Escuela de Ingeniería de Sistemas y Computación</p>\n</header>\n<nav>\n  <a href=\"#noticia\">Noticias</a>\n  <a href=\"#agenda\">Agenda</a>\n  <a href=\"#contacto\">Contacto</a>\n</nav>\n<main>\n  <article class=\"noticia\" id=\"noticia\">\n    <h2>Abren inscripciones a monitorías</h2>\n    <p>Las monitorías de desarrollo web empiezan el lunes en la sala de cómputo 2. Los cupos son limitados.</p>\n    <div class=\"botones\">\n      <button type=\"button\">Reservar</button>\n      <button type=\"button\">Cancelar</button>\n    </div>\n  </article>\n  <section class=\"agenda\" id=\"agenda\">\n    <h2>Agenda de la semana</h2>\n    <ul>\n      <li>Martes: charla sobre accesibilidad web</li>\n      <li>Miércoles: taller de JavaScript</li>\n      <li>Viernes: feria de proyectos integradores</li>\n    </ul>\n  </section>\n  <section class=\"cafeteria\" id=\"cafeteria\">\n    <h2>Cafetería: la receta del champús</h2>\n    <h3>Ingredientes</h3>\n    <ul>\n      <li>Maíz cocido</li>\n      <li>Panela</li>\n      <li>Hojas de naranjo agrio</li>\n      <li>Lulo</li>\n      <li>Piña</li>\n    </ul>\n    <h3>Pasos</h3>\n    <ol>\n      <li>Cocina el maíz hasta que se abra.</li>\n      <li>Prepara un melado con la panela y las hojas de naranjo.</li>\n      <li>Mezcla el maíz con el melado y déjalo enfriar.</li>\n      <li>Agrega el lulo y la piña picados.</li>\n      <li>Sirve bien frío.</li>\n    </ol>\n  </section>\n  <section class=\"plazoleta\" id=\"plazoleta\">\n    <h2>Así quedó la plazoleta</h2>\n    <img src=\"plazoleta.svg\" alt=\"La plazoleta de la Facultad: una banca sobre el césped, árboles a los lados y la cúpula de vidrio al fondo\" width=\"480\" height=\"270\">\n    <p>La plazoleta reabrió esta semana con su jardín renovado. Pasa a conocerla a la salida de clase.</p>\n  </section>\n</main>\n<aside>\n  <h2>Recuerda</h2>\n  <p>La biblioteca abre de lunes a sábado.</p>\n</aside>\n<footer id=\"contacto\">\n  <h2>Contacto</h2>\n  <p>Oficina 101, edificio de Ingeniería. Atendemos de lunes a viernes.</p>\n</footer>",
+    "css": "body {\n  font-family: system-ui, sans-serif;\n  color: #1b1f24;\n}\nnav a {\n  margin-right: 14px;\n  color: #1a4fd6;\n}\n:target {\n  outline: 3px solid #f2a900;\n  background: #fff6d6;\n}\n.cafeteria {\n  border-radius: 12px;\n  background: #fff6d6;\n}\nimg {\n  display: block;\n  max-width: 100%;\n  height: auto;\n  margin: 8px 0;\n  border-radius: 12px;\n}",
+    "js": ""
+  },
+  "partes": [
+    {
+      "teoria": "Antes de guardar la cartelera, repasemos lo que viste en las tres aulas del edificio. En el aula 1, las regiones: header presenta la página, nav agrupa los enlaces del menú, main guarda el contenido principal y es único, aside lo complementa y footer la cierra con el contacto. Dentro de main, article es lo que se entiende solo, como la noticia; section agrupa un tema con su título, como la agenda, y div solo acomoda, como la fila de botones. En el aula 2, títulos y listas: el h1 es el título de la página y va una sola vez, cada sección lleva su h2, los ingredientes van en ul porque su orden no importa y los pasos en ol porque sí importa. También los enlaces: un enlace necesita href con un destino que exista, como href=\"#agenda\" hacia la sección con id=\"agenda\". En el aula 3, el texto alternativo: la foto necesita alt con lo que muestra, sin decir «imagen de» ni el nombre del archivo, porque eso es lo que oye quien no puede verla.",
+      "consigna": "El cortocircuito hizo que la cartelera perdiera algunas etiquetas. Las que cayeron están en la tarjeta «Etiquetas que cayeron al piso», pero no dicen dónde iban. Revisa el código y la cartelera del tablero para descubrir qué falta y en qué lugar, y vuelve a escribirlo en el editor. Cuando la cartelera esté completa otra vez, pulsa Ejecutar.",
+      "criterios": [
+        {
+          "tipo": "existe",
+          "selector": "h1",
+          "grupo": "titulo",
+          "mensaje": "El lector de pantalla no encuentra el título de la página: el título de la cartelera va en h1, una sola vez."
+        },
+        {
+          "tipo": "cantidad",
+          "selector": "h1",
+          "maximo": 1,
+          "grupo": "titulo",
+          "mensaje": "Hay más de un h1 y el título de la página es uno solo: deja en h1 únicamente el título de la cartelera."
+        },
+        {
+          "tipo": "existe",
+          "selector": "header h1",
+          "grupo": "titulo",
+          "mensaje": "El h1 va dentro de header, la región que presenta el sitio."
+        },
+        {
+          "tipo": "existe",
+          "selector": "nav",
+          "grupo": "nav",
+          "mensaje": "Los enlaces del menú quedaron sueltos: para que el lector de pantalla reconozca la navegación, van dentro de nav."
+        },
+        {
+          "tipo": "cantidad",
+          "selector": "nav a",
+          "valor": 3,
+          "grupo": "nav",
+          "mensaje": "El menú lleva sus tres enlaces dentro de nav: Noticias, Agenda y Contacto."
+        },
+        {
+          "tipo": "existe",
+          "selector": "main",
+          "grupo": "main",
+          "mensaje": "Falta el contenido principal: la noticia, la agenda, la receta y la plazoleta van dentro de main, que es único."
+        },
+        {
+          "tipo": "texto",
+          "selector": "main",
+          "contiene": "Abren inscripciones",
+          "grupo": "main",
+          "mensaje": "La noticia es parte del contenido principal: va dentro de main."
+        },
+        {
+          "tipo": "texto",
+          "selector": "main",
+          "contiene": "champús",
+          "grupo": "main",
+          "mensaje": "La receta de la cafetería es parte del contenido principal: va dentro de main."
+        },
+        {
+          "tipo": "existe",
+          "selector": "aside",
+          "grupo": "aside",
+          "mensaje": "El recordatorio de la biblioteca quedó sin región: lo que complementa el contenido principal va en aside."
+        },
+        {
+          "tipo": "texto",
+          "selector": "aside",
+          "contiene": "biblioteca",
+          "grupo": "aside",
+          "mensaje": "El recordatorio de la biblioteca es contenido complementario: va dentro de aside."
+        },
+        {
+          "tipo": "existe",
+          "selector": "footer",
+          "grupo": "footer",
+          "mensaje": "Los datos de contacto quedaron sin región: footer cierra la página con la información de contacto."
+        },
+        {
+          "tipo": "texto",
+          "selector": "footer",
+          "contiene": "Oficina 101",
+          "grupo": "footer",
+          "mensaje": "Los datos de contacto van dentro de footer, la región que cierra la página."
+        },
+        {
+          "tipo": "contenedor",
+          "selector": "h2",
+          "contiene": "Abren inscripciones a monitorías",
+          "etiqueta": "article",
+          "grupo": "noticia",
+          "mensaje": "La noticia perdió su contenedor: algo que se entiende solo y podría publicarse aparte va en article."
+        },
+        {
+          "tipo": "contenedor",
+          "selector": "h2",
+          "contiene": "Agenda de la semana",
+          "etiqueta": "section",
+          "grupo": "agenda",
+          "mensaje": "La agenda agrupa un tema con su título: va en section."
+        },
+        {
+          "tipo": "contenedor",
+          "selector": "button",
+          "contiene": "Reservar",
+          "etiqueta": "div",
+          "grupo": "botones",
+          "mensaje": "La fila de botones solo acomoda elementos: va en div."
+        },
+        {
+          "tipo": "contenedor",
+          "selector": "h2",
+          "contiene": "champús",
+          "etiqueta": "section",
+          "grupo": "receta",
+          "mensaje": "La receta agrupa un tema con su título: va en section."
+        },
+        {
+          "tipo": "existe",
+          "selector": ".cafeteria ul",
+          "grupo": "ingredientes",
+          "mensaje": "Los ingredientes perdieron su lista: van en ul, una lista sin orden, porque se compran en cualquier orden."
+        },
+        {
+          "tipo": "cantidad",
+          "selector": ".cafeteria ul li",
+          "minimo": 5,
+          "grupo": "ingredientes",
+          "mensaje": "Cada ingrediente va en su propio li dentro de la lista ul: son cinco, del maíz a la piña."
+        },
+        {
+          "tipo": "existe",
+          "selector": ".cafeteria ol",
+          "grupo": "pasos",
+          "mensaje": "Los pasos perdieron su lista: van en ol, una lista ordenada, porque si se desordenan el champús sale mal."
+        },
+        {
+          "tipo": "cantidad",
+          "selector": ".cafeteria ol li",
+          "minimo": 5,
+          "grupo": "pasos",
+          "mensaje": "Cada paso va en su propio li dentro de la lista ol: son cinco, desde cocinar el maíz hasta servir."
+        },
+        {
+          "tipo": "orden",
+          "selector": ".cafeteria ol li",
+          "textos": ["Cocina el maíz", "melado", "Mezcla", "lulo y la piña", "Sirve"],
+          "grupo": "pasos",
+          "mensaje": "Los pasos quedaron en otro orden y en una lista ol el orden importa: primero se cocina el maíz y al final se sirve."
+        },
+        {
+          "tipo": "no-existe",
+          "selector": ":not(ul):not(ol) > li",
+          "grupo": "listas",
+          "mensaje": "Hay un li fuera de una lista: cada li va dentro de ul o de ol, que es lo que le da sentido."
+        },
+        {
+          "tipo": "ancla",
+          "selector": "a",
+          "rotulo": "Noticias",
+          "internos": true,
+          "contiene": "monitorías",
+          "grupo": "noticias",
+          "mensaje": "El menú necesita el enlace «Noticias», que lleva a la noticia.",
+          "mensajeSinHref": "El enlace «{texto}» no tiene href y no lleva a ninguna parte: escribe href=\"#noticia\".",
+          "mensajeRuta": "El enlace «{texto}» apunta a {href}, una ruta a otro archivo: la noticia está en esta misma página, usa href=\"#noticia\".",
+          "mensajeSinDestino": "El enlace «{texto}» apunta a {href}, pero nada en la página tiene ese id: el ancla no tiene destino. Algún elemento llevaba id=\"noticia\".",
+          "mensajeOtroDestino": "El enlace «{texto}» llega a {href}, pero ese elemento no es la noticia: el id noticia va donde está la noticia."
+        },
+        {
+          "tipo": "ancla",
+          "selector": "a",
+          "rotulo": "Agenda",
+          "internos": true,
+          "contiene": "Agenda de la semana",
+          "grupo": "agenda-enlace",
+          "mensaje": "El menú necesita el enlace «Agenda», que lleva a la agenda.",
+          "mensajeSinHref": "El enlace «{texto}» no tiene href y no lleva a ninguna parte: escribe href=\"#agenda\".",
+          "mensajeRuta": "El enlace «{texto}» apunta a {href}, una ruta a otro archivo: la agenda está en esta misma página, usa href=\"#agenda\".",
+          "mensajeSinDestino": "El enlace «{texto}» apunta a {href}, pero nada en la página tiene ese id: el ancla no tiene destino. Algún elemento llevaba id=\"agenda\".",
+          "mensajeOtroDestino": "El enlace «{texto}» llega a {href}, pero ese elemento no es la agenda: el id agenda va donde está la agenda."
+        },
+        {
+          "tipo": "ancla",
+          "selector": "a",
+          "rotulo": "Contacto",
+          "internos": true,
+          "contiene": "Oficina 101",
+          "grupo": "contacto",
+          "mensaje": "El menú necesita el enlace «Contacto», que lleva a el contacto.",
+          "mensajeSinHref": "El enlace «{texto}» no tiene href y no lleva a ninguna parte: escribe href=\"#contacto\".",
+          "mensajeRuta": "El enlace «{texto}» apunta a {href}, una ruta a otro archivo: el contacto está en esta misma página, usa href=\"#contacto\".",
+          "mensajeSinDestino": "El enlace «{texto}» apunta a {href}, pero nada en la página tiene ese id: el ancla no tiene destino. Algún elemento llevaba id=\"contacto\".",
+          "mensajeOtroDestino": "El enlace «{texto}» llega a {href}, pero ese elemento no es el contacto: el id contacto va donde está el contacto."
+        },
+        {
+          "tipo": "existe",
+          "selector": "img[src$=\"plazoleta.svg\"]",
+          "grupo": "foto",
+          "mensaje": "La foto de la plazoleta debe seguir en la cartelera: conserva la etiqueta img con src=\"plazoleta.svg\"."
+        },
+        {
+          "tipo": "alternativo",
+          "selector": "img",
+          "minimo": 15,
+          "grupo": "foto",
+          "mensaje": "La foto necesita un alt que describa lo que muestra.",
+          "mensajeVacio": "La foto se quedó muda: sin alt, el lector de pantalla solo dice «imagen». Agrega alt=\"...\" a la etiqueta img con lo que muestra la foto.",
+          "mensajeArchivo": "El alt «{alt}» es un nombre de archivo y el lector lo leería letra por letra: describe lo que se ve en la foto.",
+          "mensajePrefijo": "El alt no debe empezar con «imagen de» ni «foto de»: el lector de pantalla ya avisa que es una imagen.",
+          "mensajeCorto": "El alt «{alt}» es demasiado corto para imaginar la foto: cuenta qué se ve, como la banca, el césped, los árboles y la cúpula."
+        }
+      ],
+      "ejemplo": {
+        "antes": "<div class=\"menu\">…</div>\n<a>Agenda</a>\n<img src=\"plazoleta.svg\">",
+        "despues": "<nav>…</nav>\n<a href=\"#agenda\">Agenda</a>\n<img src=\"plazoleta.svg\" alt=\"Una banca sobre el césped y la cúpula al fondo\">"
+      },
+      "exito": "¡La cartelera quedó completa otra vez! Regiones, contenedores, títulos, listas, enlaces y la foto con su alt: todo volvió a su lugar. Con esta medalla completas las cinco del edificio HTML y ganas la llave de estructura, que abre el edificio CSS."
+    }
+  ],
+  "solucion": {
+    "html": "<header>\n  <h1>Cartelera de la Facultad de Ingeniería</h1>\n  <p>Escuela de Ingeniería de Sistemas y Computación</p>\n</header>\n<nav>\n  <a href=\"#noticia\">Noticias</a>\n  <a href=\"#agenda\">Agenda</a>\n  <a href=\"#contacto\">Contacto</a>\n</nav>\n<main>\n  <article class=\"noticia\" id=\"noticia\">\n    <h2>Abren inscripciones a monitorías</h2>\n    <p>Las monitorías de desarrollo web empiezan el lunes en la sala de cómputo 2. Los cupos son limitados.</p>\n    <div class=\"botones\">\n      <button type=\"button\">Reservar</button>\n      <button type=\"button\">Cancelar</button>\n    </div>\n  </article>\n  <section class=\"agenda\" id=\"agenda\">\n    <h2>Agenda de la semana</h2>\n    <ul>\n      <li>Martes: charla sobre accesibilidad web</li>\n      <li>Miércoles: taller de JavaScript</li>\n      <li>Viernes: feria de proyectos integradores</li>\n    </ul>\n  </section>\n  <section class=\"cafeteria\" id=\"cafeteria\">\n    <h2>Cafetería: la receta del champús</h2>\n    <h3>Ingredientes</h3>\n    <ul>\n      <li>Maíz cocido</li>\n      <li>Panela</li>\n      <li>Hojas de naranjo agrio</li>\n      <li>Lulo</li>\n      <li>Piña</li>\n    </ul>\n    <h3>Pasos</h3>\n    <ol>\n      <li>Cocina el maíz hasta que se abra.</li>\n      <li>Prepara un melado con la panela y las hojas de naranjo.</li>\n      <li>Mezcla el maíz con el melado y déjalo enfriar.</li>\n      <li>Agrega el lulo y la piña picados.</li>\n      <li>Sirve bien frío.</li>\n    </ol>\n  </section>\n  <section class=\"plazoleta\" id=\"plazoleta\">\n    <h2>Así quedó la plazoleta</h2>\n    <img src=\"plazoleta.svg\" alt=\"La plazoleta de la Facultad: una banca sobre el césped, árboles a los lados y la cúpula de vidrio al fondo\" width=\"480\" height=\"270\">\n    <p>La plazoleta reabrió esta semana con su jardín renovado. Pasa a conocerla a la salida de clase.</p>\n  </section>\n</main>\n<aside>\n  <h2>Recuerda</h2>\n  <p>La biblioteca abre de lunes a sábado.</p>\n</aside>\n<footer id=\"contacto\">\n  <h2>Contacto</h2>\n  <p>Oficina 101, edificio de Ingeniería. Atendemos de lunes a viernes.</p>\n</footer>"
+  },
+  "variantes": [
+    {
+      "nombre": "El menú suelto",
+      "base": {
+        "html": "<header>\n  Cartelera de la Facultad de Ingeniería\n  <p>Escuela de Ingeniería de Sistemas y Computación</p>\n</header>\n  <a href=\"#noticia\">Noticias</a>\n  <a href=\"#agenda\">Agenda</a>\n  <a href=\"#contacto\">Contacto</a>\n<main>\n  <article class=\"noticia\" id=\"noticia\">\n    <h2>Abren inscripciones a monitorías</h2>\n    <p>Las monitorías de desarrollo web empiezan el lunes en la sala de cómputo 2. Los cupos son limitados.</p>\n    <div class=\"botones\">\n      <button type=\"button\">Reservar</button>\n      <button type=\"button\">Cancelar</button>\n    </div>\n  </article>\n  <section class=\"agenda\" id=\"agenda\">\n    <h2>Agenda de la semana</h2>\n    <ul>\n      <li>Martes: charla sobre accesibilidad web</li>\n      <li>Miércoles: taller de JavaScript</li>\n      <li>Viernes: feria de proyectos integradores</li>\n    </ul>\n  </section>\n  <section class=\"cafeteria\" id=\"cafeteria\">\n    <h2>Cafetería: la receta del champús</h2>\n    <h3>Ingredientes</h3>\n    <ul>\n      <li>Maíz cocido</li>\n      <li>Panela</li>\n      <li>Hojas de naranjo agrio</li>\n      <li>Lulo</li>\n      <li>Piña</li>\n    </ul>\n    <h3>Pasos</h3>\n    <ol>\n      <li>Cocina el maíz hasta que se abra.</li>\n      <li>Prepara un melado con la panela y las hojas de naranjo.</li>\n      <li>Mezcla el maíz con el melado y déjalo enfriar.</li>\n      <li>Agrega el lulo y la piña picados.</li>\n      <li>Sirve bien frío.</li>\n    </ol>\n  </section>\n  <section class=\"plazoleta\" id=\"plazoleta\">\n    <h2>Así quedó la plazoleta</h2>\n    <img src=\"plazoleta.svg\" alt=\"La plazoleta de la Facultad: una banca sobre el césped, árboles a los lados y la cúpula de vidrio al fondo\" width=\"480\" height=\"270\">\n    <p>La plazoleta reabrió esta semana con su jardín renovado. Pasa a conocerla a la salida de clase.</p>\n  </section>\n</main>\n<aside>\n  <h2>Recuerda</h2>\n  <p>La biblioteca abre de lunes a sábado.</p>\n</aside>\n<footer id=\"contacto\">\n  <h2>Contacto</h2>\n  <p>Oficina 101, edificio de Ingeniería. Atendemos de lunes a viernes.</p>\n</footer>"
+      },
+      "caidas": ["</nav>", "<h1>", "<nav>", "</h1>"],
+      "pistas": [
+        "Mira la parte de arriba de la cartelera, antes de la noticia: el título ya no se ve grande y los tres enlaces del menú quedaron sueltos, sin su región.",
+        "Faltan dos piezas: la etiqueta del título de la página, que va una sola vez y dentro de header, y la región que agrupa los enlaces para moverse por el sitio.",
+        "Escribe <h1> y </h1> alrededor de «Cartelera de la Facultad de Ingeniería», dentro de header, y envuelve los tres enlaces entre <nav> y </nav>."
+      ],
+      "solucion": {
+        "html": "<header>\n  <h1>Cartelera de la Facultad de Ingeniería</h1>\n  <p>Escuela de Ingeniería de Sistemas y Computación</p>\n</header>\n<nav>\n  <a href=\"#noticia\">Noticias</a>\n  <a href=\"#agenda\">Agenda</a>\n  <a href=\"#contacto\">Contacto</a>\n</nav>\n<main>\n  <article class=\"noticia\" id=\"noticia\">\n    <h2>Abren inscripciones a monitorías</h2>\n    <p>Las monitorías de desarrollo web empiezan el lunes en la sala de cómputo 2. Los cupos son limitados.</p>\n    <div class=\"botones\">\n      <button type=\"button\">Reservar</button>\n      <button type=\"button\">Cancelar</button>\n    </div>\n  </article>\n  <section class=\"agenda\" id=\"agenda\">\n    <h2>Agenda de la semana</h2>\n    <ul>\n      <li>Martes: charla sobre accesibilidad web</li>\n      <li>Miércoles: taller de JavaScript</li>\n      <li>Viernes: feria de proyectos integradores</li>\n    </ul>\n  </section>\n  <section class=\"cafeteria\" id=\"cafeteria\">\n    <h2>Cafetería: la receta del champús</h2>\n    <h3>Ingredientes</h3>\n    <ul>\n      <li>Maíz cocido</li>\n      <li>Panela</li>\n      <li>Hojas de naranjo agrio</li>\n      <li>Lulo</li>\n      <li>Piña</li>\n    </ul>\n    <h3>Pasos</h3>\n    <ol>\n      <li>Cocina el maíz hasta que se abra.</li>\n      <li>Prepara un melado con la panela y las hojas de naranjo.</li>\n      <li>Mezcla el maíz con el melado y déjalo enfriar.</li>\n      <li>Agrega el lulo y la piña picados.</li>\n      <li>Sirve bien frío.</li>\n    </ol>\n  </section>\n  <section class=\"plazoleta\" id=\"plazoleta\">\n    <h2>Así quedó la plazoleta</h2>\n    <img src=\"plazoleta.svg\" alt=\"La plazoleta de la Facultad: una banca sobre el césped, árboles a los lados y la cúpula de vidrio al fondo\" width=\"480\" height=\"270\">\n    <p>La plazoleta reabrió esta semana con su jardín renovado. Pasa a conocerla a la salida de clase.</p>\n  </section>\n</main>\n<aside>\n  <h2>Recuerda</h2>\n  <p>La biblioteca abre de lunes a sábado.</p>\n</aside>\n<footer id=\"contacto\">\n  <h2>Contacto</h2>\n  <p>Oficina 101, edificio de Ingeniería. Atendemos de lunes a viernes.</p>\n</footer>"
+      }
+    },
+    {
+      "nombre": "Los pasos sin orden",
+      "base": {
+        "html": "<header>\n  <h1>Cartelera de la Facultad de Ingeniería</h1>\n  <p>Escuela de Ingeniería de Sistemas y Computación</p>\n</header>\n<nav>\n  <a href=\"#noticia\">Noticias</a>\n  <a href=\"#agenda\">Agenda</a>\n  <a href=\"#contacto\">Contacto</a>\n</nav>\n<main>\n  <article class=\"noticia\" id=\"noticia\">\n    <h2>Abren inscripciones a monitorías</h2>\n    <p>Las monitorías de desarrollo web empiezan el lunes en la sala de cómputo 2. Los cupos son limitados.</p>\n    <div class=\"botones\">\n      <button type=\"button\">Reservar</button>\n      <button type=\"button\">Cancelar</button>\n    </div>\n  </article>\n  <section class=\"agenda\" id=\"agenda\">\n    <h2>Agenda de la semana</h2>\n    <ul>\n      <li>Martes: charla sobre accesibilidad web</li>\n      <li>Miércoles: taller de JavaScript</li>\n      <li>Viernes: feria de proyectos integradores</li>\n    </ul>\n  </section>\n  <section class=\"cafeteria\" id=\"cafeteria\">\n    <h2>Cafetería: la receta del champús</h2>\n    <h3>Ingredientes</h3>\n    <ul>\n      <li>Maíz cocido</li>\n      <li>Panela</li>\n      <li>Hojas de naranjo agrio</li>\n      <li>Lulo</li>\n      <li>Piña</li>\n    </ul>\n    <h3>Pasos</h3>\n      <li>Cocina el maíz hasta que se abra.</li>\n      <li>Prepara un melado con la panela y las hojas de naranjo.</li>\n      <li>Mezcla el maíz con el melado y déjalo enfriar.</li>\n      <li>Agrega el lulo y la piña picados.</li>\n      <li>Sirve bien frío.</li>\n  </section>\n  <section class=\"plazoleta\" id=\"plazoleta\">\n    <h2>Así quedó la plazoleta</h2>\n    <img src=\"plazoleta.svg\" alt=\"La plazoleta de la Facultad: una banca sobre el césped, árboles a los lados y la cúpula de vidrio al fondo\" width=\"480\" height=\"270\">\n    <p>La plazoleta reabrió esta semana con su jardín renovado. Pasa a conocerla a la salida de clase.</p>\n  </section>\n</main>\n  <h2>Recuerda</h2>\n  <p>La biblioteca abre de lunes a sábado.</p>\n<footer id=\"contacto\">\n  <h2>Contacto</h2>\n  <p>Oficina 101, edificio de Ingeniería. Atendemos de lunes a viernes.</p>\n</footer>"
+      },
+      "caidas": ["</ol>", "<aside>", "<ol>", "</aside>"],
+      "pistas": [
+        "Mira la receta de la cafetería y el recordatorio de la biblioteca: los pasos perdieron sus números y el recordatorio ya no tiene su región.",
+        "Faltan una lista ordenada, de las que numeran porque el orden importa, y la región del contenido complementario, el que acompaña al principal.",
+        "Envuelve los cinco pasos de la receta entre <ol> y </ol>, y el recordatorio de la biblioteca, con su h2 y su p, entre <aside> y </aside>."
+      ],
+      "solucion": {
+        "html": "<header>\n  <h1>Cartelera de la Facultad de Ingeniería</h1>\n  <p>Escuela de Ingeniería de Sistemas y Computación</p>\n</header>\n<nav>\n  <a href=\"#noticia\">Noticias</a>\n  <a href=\"#agenda\">Agenda</a>\n  <a href=\"#contacto\">Contacto</a>\n</nav>\n<main>\n  <article class=\"noticia\" id=\"noticia\">\n    <h2>Abren inscripciones a monitorías</h2>\n    <p>Las monitorías de desarrollo web empiezan el lunes en la sala de cómputo 2. Los cupos son limitados.</p>\n    <div class=\"botones\">\n      <button type=\"button\">Reservar</button>\n      <button type=\"button\">Cancelar</button>\n    </div>\n  </article>\n  <section class=\"agenda\" id=\"agenda\">\n    <h2>Agenda de la semana</h2>\n    <ul>\n      <li>Martes: charla sobre accesibilidad web</li>\n      <li>Miércoles: taller de JavaScript</li>\n      <li>Viernes: feria de proyectos integradores</li>\n    </ul>\n  </section>\n  <section class=\"cafeteria\" id=\"cafeteria\">\n    <h2>Cafetería: la receta del champús</h2>\n    <h3>Ingredientes</h3>\n    <ul>\n      <li>Maíz cocido</li>\n      <li>Panela</li>\n      <li>Hojas de naranjo agrio</li>\n      <li>Lulo</li>\n      <li>Piña</li>\n    </ul>\n    <h3>Pasos</h3>\n    <ol>\n      <li>Cocina el maíz hasta que se abra.</li>\n      <li>Prepara un melado con la panela y las hojas de naranjo.</li>\n      <li>Mezcla el maíz con el melado y déjalo enfriar.</li>\n      <li>Agrega el lulo y la piña picados.</li>\n      <li>Sirve bien frío.</li>\n    </ol>\n  </section>\n  <section class=\"plazoleta\" id=\"plazoleta\">\n    <h2>Así quedó la plazoleta</h2>\n    <img src=\"plazoleta.svg\" alt=\"La plazoleta de la Facultad: una banca sobre el césped, árboles a los lados y la cúpula de vidrio al fondo\" width=\"480\" height=\"270\">\n    <p>La plazoleta reabrió esta semana con su jardín renovado. Pasa a conocerla a la salida de clase.</p>\n  </section>\n</main>\n<aside>\n  <h2>Recuerda</h2>\n  <p>La biblioteca abre de lunes a sábado.</p>\n</aside>\n<footer id=\"contacto\">\n  <h2>Contacto</h2>\n  <p>Oficina 101, edificio de Ingeniería. Atendemos de lunes a viernes.</p>\n</footer>"
+      }
+    },
+    {
+      "nombre": "La foto muda",
+      "base": {
+        "html": "<header>\n  <h1>Cartelera de la Facultad de Ingeniería</h1>\n  <p>Escuela de Ingeniería de Sistemas y Computación</p>\n</header>\n<nav>\n  <a href=\"#noticia\">Noticias</a>\n  <a href=\"#agenda\">Agenda</a>\n  <a href=\"#contacto\">Contacto</a>\n</nav>\n<main>\n    <h2>Abren inscripciones a monitorías</h2>\n    <p>Las monitorías de desarrollo web empiezan el lunes en la sala de cómputo 2. Los cupos son limitados.</p>\n    <div class=\"botones\">\n      <button type=\"button\">Reservar</button>\n      <button type=\"button\">Cancelar</button>\n    </div>\n  <section class=\"agenda\" id=\"agenda\">\n    <h2>Agenda de la semana</h2>\n    <ul>\n      <li>Martes: charla sobre accesibilidad web</li>\n      <li>Miércoles: taller de JavaScript</li>\n      <li>Viernes: feria de proyectos integradores</li>\n    </ul>\n  </section>\n  <section class=\"cafeteria\" id=\"cafeteria\">\n    <h2>Cafetería: la receta del champús</h2>\n    <h3>Ingredientes</h3>\n    <ul>\n      <li>Maíz cocido</li>\n      <li>Panela</li>\n      <li>Hojas de naranjo agrio</li>\n      <li>Lulo</li>\n      <li>Piña</li>\n    </ul>\n    <h3>Pasos</h3>\n    <ol>\n      <li>Cocina el maíz hasta que se abra.</li>\n      <li>Prepara un melado con la panela y las hojas de naranjo.</li>\n      <li>Mezcla el maíz con el melado y déjalo enfriar.</li>\n      <li>Agrega el lulo y la piña picados.</li>\n      <li>Sirve bien frío.</li>\n    </ol>\n  </section>\n  <section class=\"plazoleta\" id=\"plazoleta\">\n    <h2>Así quedó la plazoleta</h2>\n    <img src=\"plazoleta.svg\" width=\"480\" height=\"270\">\n    <p>La plazoleta reabrió esta semana con su jardín renovado. Pasa a conocerla a la salida de clase.</p>\n  </section>\n</main>\n<aside>\n  <h2>Recuerda</h2>\n  <p>La biblioteca abre de lunes a sábado.</p>\n</aside>\n<footer id=\"contacto\">\n  <h2>Contacto</h2>\n  <p>Oficina 101, edificio de Ingeniería. Atendemos de lunes a viernes.</p>\n</footer>"
+      },
+      "caidas": [
+        "</article>",
+        "alt=\"La plazoleta de la Facultad: una banca sobre el césped, árboles a los lados y la cúpula de vidrio al fondo\"",
+        "<article class=\"noticia\" id=\"noticia\">"
+      ],
+      "pistas": [
+        "Mira la noticia de las monitorías y la foto de la plazoleta: la noticia perdió su contenedor y, si pulsas Escuchar, la foto solo dice «imagen».",
+        "Faltan el contenedor de algo que se entiende solo y podría publicarse aparte, con el id al que llega el enlace Noticias, y el atributo que describe la foto.",
+        "Envuelve la noticia entre <article class=\"noticia\" id=\"noticia\"> y </article>, y agrega a la etiqueta img el atributo alt=\"La plazoleta de la Facultad: una banca sobre el césped, árboles a los lados y la cúpula de vidrio al fondo\"."
+      ],
+      "solucion": {
+        "html": "<header>\n  <h1>Cartelera de la Facultad de Ingeniería</h1>\n  <p>Escuela de Ingeniería de Sistemas y Computación</p>\n</header>\n<nav>\n  <a href=\"#noticia\">Noticias</a>\n  <a href=\"#agenda\">Agenda</a>\n  <a href=\"#contacto\">Contacto</a>\n</nav>\n<main>\n  <article class=\"noticia\" id=\"noticia\">\n    <h2>Abren inscripciones a monitorías</h2>\n    <p>Las monitorías de desarrollo web empiezan el lunes en la sala de cómputo 2. Los cupos son limitados.</p>\n    <div class=\"botones\">\n      <button type=\"button\">Reservar</button>\n      <button type=\"button\">Cancelar</button>\n    </div>\n  </article>\n  <section class=\"agenda\" id=\"agenda\">\n    <h2>Agenda de la semana</h2>\n    <ul>\n      <li>Martes: charla sobre accesibilidad web</li>\n      <li>Miércoles: taller de JavaScript</li>\n      <li>Viernes: feria de proyectos integradores</li>\n    </ul>\n  </section>\n  <section class=\"cafeteria\" id=\"cafeteria\">\n    <h2>Cafetería: la receta del champús</h2>\n    <h3>Ingredientes</h3>\n    <ul>\n      <li>Maíz cocido</li>\n      <li>Panela</li>\n      <li>Hojas de naranjo agrio</li>\n      <li>Lulo</li>\n      <li>Piña</li>\n    </ul>\n    <h3>Pasos</h3>\n    <ol>\n      <li>Cocina el maíz hasta que se abra.</li>\n      <li>Prepara un melado con la panela y las hojas de naranjo.</li>\n      <li>Mezcla el maíz con el melado y déjalo enfriar.</li>\n      <li>Agrega el lulo y la piña picados.</li>\n      <li>Sirve bien frío.</li>\n    </ol>\n  </section>\n  <section class=\"plazoleta\" id=\"plazoleta\">\n    <h2>Así quedó la plazoleta</h2>\n    <img src=\"plazoleta.svg\" alt=\"La plazoleta de la Facultad: una banca sobre el césped, árboles a los lados y la cúpula de vidrio al fondo\" width=\"480\" height=\"270\">\n    <p>La plazoleta reabrió esta semana con su jardín renovado. Pasa a conocerla a la salida de clase.</p>\n  </section>\n</main>\n<aside>\n  <h2>Recuerda</h2>\n  <p>La biblioteca abre de lunes a sábado.</p>\n</aside>\n<footer id=\"contacto\">\n  <h2>Contacto</h2>\n  <p>Oficina 101, edificio de Ingeniería. Atendemos de lunes a viernes.</p>\n</footer>"
+      }
+    },
+    {
+      "nombre": "El pie perdido",
+      "base": {
+        "html": "<header>\n  <h1>Cartelera de la Facultad de Ingeniería</h1>\n  <p>Escuela de Ingeniería de Sistemas y Computación</p>\n</header>\n<nav>\n  <a href=\"#noticia\">Noticias</a>\n  <a href=\"#agenda\">Agenda</a>\n  <a href=\"#contacto\">Contacto</a>\n</nav>\n<main>\n  <article class=\"noticia\" id=\"noticia\">\n    <h2>Abren inscripciones a monitorías</h2>\n    <p>Las monitorías de desarrollo web empiezan el lunes en la sala de cómputo 2. Los cupos son limitados.</p>\n    <div class=\"botones\">\n      <button type=\"button\">Reservar</button>\n      <button type=\"button\">Cancelar</button>\n    </div>\n  </article>\n  <section class=\"agenda\" id=\"agenda\">\n    <h2>Agenda de la semana</h2>\n    <ul>\n      <li>Martes: charla sobre accesibilidad web</li>\n      <li>Miércoles: taller de JavaScript</li>\n      <li>Viernes: feria de proyectos integradores</li>\n    </ul>\n  </section>\n  <section class=\"cafeteria\" id=\"cafeteria\">\n    <h2>Cafetería: la receta del champús</h2>\n    <h3>Ingredientes</h3>\n      <li>Maíz cocido</li>\n      <li>Panela</li>\n      <li>Hojas de naranjo agrio</li>\n      <li>Lulo</li>\n      <li>Piña</li>\n    <h3>Pasos</h3>\n    <ol>\n      <li>Cocina el maíz hasta que se abra.</li>\n      <li>Prepara un melado con la panela y las hojas de naranjo.</li>\n      <li>Mezcla el maíz con el melado y déjalo enfriar.</li>\n      <li>Agrega el lulo y la piña picados.</li>\n      <li>Sirve bien frío.</li>\n    </ol>\n  </section>\n  <section class=\"plazoleta\" id=\"plazoleta\">\n    <h2>Así quedó la plazoleta</h2>\n    <img src=\"plazoleta.svg\" alt=\"La plazoleta de la Facultad: una banca sobre el césped, árboles a los lados y la cúpula de vidrio al fondo\" width=\"480\" height=\"270\">\n    <p>La plazoleta reabrió esta semana con su jardín renovado. Pasa a conocerla a la salida de clase.</p>\n  </section>\n</main>\n<aside>\n  <h2>Recuerda</h2>\n  <p>La biblioteca abre de lunes a sábado.</p>\n</aside>\n  <h2>Contacto</h2>\n  <p>Oficina 101, edificio de Ingeniería. Atendemos de lunes a viernes.</p>"
+      },
+      "caidas": ["</footer>", "<ul>", "<footer id=\"contacto\">", "</ul>"],
+      "pistas": [
+        "Mira el final de la cartelera y los ingredientes de la receta: los datos de contacto quedaron fuera de toda región y los ingredientes perdieron su lista.",
+        "Faltan la región que cierra la página con los datos de contacto, con el id al que apunta el enlace Contacto, y una lista sin orden para los ingredientes.",
+        "Envuelve los cinco ingredientes entre <ul> y </ul>, y el título Contacto con su párrafo entre <footer id=\"contacto\"> y </footer>."
+      ],
+      "solucion": {
+        "html": "<header>\n  <h1>Cartelera de la Facultad de Ingeniería</h1>\n  <p>Escuela de Ingeniería de Sistemas y Computación</p>\n</header>\n<nav>\n  <a href=\"#noticia\">Noticias</a>\n  <a href=\"#agenda\">Agenda</a>\n  <a href=\"#contacto\">Contacto</a>\n</nav>\n<main>\n  <article class=\"noticia\" id=\"noticia\">\n    <h2>Abren inscripciones a monitorías</h2>\n    <p>Las monitorías de desarrollo web empiezan el lunes en la sala de cómputo 2. Los cupos son limitados.</p>\n    <div class=\"botones\">\n      <button type=\"button\">Reservar</button>\n      <button type=\"button\">Cancelar</button>\n    </div>\n  </article>\n  <section class=\"agenda\" id=\"agenda\">\n    <h2>Agenda de la semana</h2>\n    <ul>\n      <li>Martes: charla sobre accesibilidad web</li>\n      <li>Miércoles: taller de JavaScript</li>\n      <li>Viernes: feria de proyectos integradores</li>\n    </ul>\n  </section>\n  <section class=\"cafeteria\" id=\"cafeteria\">\n    <h2>Cafetería: la receta del champús</h2>\n    <h3>Ingredientes</h3>\n    <ul>\n      <li>Maíz cocido</li>\n      <li>Panela</li>\n      <li>Hojas de naranjo agrio</li>\n      <li>Lulo</li>\n      <li>Piña</li>\n    </ul>\n    <h3>Pasos</h3>\n    <ol>\n      <li>Cocina el maíz hasta que se abra.</li>\n      <li>Prepara un melado con la panela y las hojas de naranjo.</li>\n      <li>Mezcla el maíz con el melado y déjalo enfriar.</li>\n      <li>Agrega el lulo y la piña picados.</li>\n      <li>Sirve bien frío.</li>\n    </ol>\n  </section>\n  <section class=\"plazoleta\" id=\"plazoleta\">\n    <h2>Así quedó la plazoleta</h2>\n    <img src=\"plazoleta.svg\" alt=\"La plazoleta de la Facultad: una banca sobre el césped, árboles a los lados y la cúpula de vidrio al fondo\" width=\"480\" height=\"270\">\n    <p>La plazoleta reabrió esta semana con su jardín renovado. Pasa a conocerla a la salida de clase.</p>\n  </section>\n</main>\n<aside>\n  <h2>Recuerda</h2>\n  <p>La biblioteca abre de lunes a sábado.</p>\n</aside>\n<footer id=\"contacto\">\n  <h2>Contacto</h2>\n  <p>Oficina 101, edificio de Ingeniería. Atendemos de lunes a viernes.</p>\n</footer>"
+      }
+    }
+  ]
+}

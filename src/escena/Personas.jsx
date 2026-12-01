@@ -5,17 +5,18 @@ import Conversacion from '../ui/Conversacion.jsx';
 import {
   crearPersonas,
   crearRutas,
+  gradasDelCampus,
   moverPersonas,
   mostrarLetrero,
   registrarObstaculos,
   registrarPersonas,
 } from './personas.js';
 
-function PistaHablar({ capa, altura }) {
+function PistaHablar({ capa, altura, accion = 'Hablar' }) {
   return (
     <Html portal={capa} position={[0, altura, 0]} zIndexRange={[10, 0]}>
       <div className="pista-3d" aria-hidden="true">
-        <span className="tecla">Espacio</span> Hablar
+        <span className="tecla">Espacio</span> {accion}
       </div>
     </Html>
   );
@@ -46,6 +47,7 @@ export default function Personas({
   capa,
   charla,
   cercana,
+  accionCercana = 'Hablar',
   personajes,
   reducirMovimiento,
 }) {
@@ -58,9 +60,10 @@ export default function Personas({
         extras: { personajes },
         rutas: crearRutas(campus.puntos, paisaje.rejilla),
         bancas: paisaje.bancas,
-        cantidad: ligera ? 4 : 8,
+        cantidad: ligera ? 5 : 10,
         puntos: campus.puntos,
         estudio: paisaje.estudio,
+        gradas: gradasDelCampus(campus.escenario),
       }),
     [personajes, campus, paisaje, ligera],
   );
@@ -71,7 +74,7 @@ export default function Personas({
   useFrame((_, delta) => {
     const lista = grupo.current?.userData.personas;
     if (!lista) return;
-    const bvh = campus.colisionador.geometry.boundsTree;
+    const bvh = campus.bvhJugador ?? campus.colisionador.geometry.boundsTree;
     const jugador = campus.avatar.position;
     moverPersonas(lista, jugador, bvh, Math.min(delta, 0.05), reducirMovimiento, conversando);
     for (const persona of lista) {
@@ -95,7 +98,7 @@ export default function Personas({
             {capa && hablando && (
               <Html portal={capa} position={[0, altura, 0]} zIndexRange={[20, 10]}>
                 <Conversacion
-                  persona={persona.datos}
+                  persona={charla.lineas ? { ...persona.datos, lineas: charla.lineas } : persona.datos}
                   linea={charla.linea}
                   color={persona.datos.acento ?? persona.datos.perfil.top.color}
                   animar={!reducirMovimiento}
@@ -104,7 +107,7 @@ export default function Personas({
                 />
               </Html>
             )}
-            {capa && cerca && <PistaHablar capa={capa} altura={altura} />}
+            {capa && cerca && <PistaHablar capa={capa} altura={altura} accion={accionCercana} />}
             {capa && persona.datos.curso && !hablando && !cerca && (
               <Letrero
                 capa={capa}

@@ -7,6 +7,7 @@
   "ra": "RA-F1",
   "complemento": false,
   "editable": "html",
+  "lector": true,
   "base": {
     "html": "<div class=\"header\">\n  <h1>Cartelera de la Facultad de Ingeniería</h1>\n  <p>Escuela de Ingeniería de Sistemas y Computación</p>\n</div>\n<div class=\"nav\">\n  <a href=\"#noticia\">Noticias</a>\n  <a href=\"#agenda\">Agenda</a>\n  <a href=\"#contacto\">Contacto</a>\n</div>\n<div class=\"main\">\n  <div class=\"noticia\" id=\"noticia\">\n    <h2>Abren inscripciones a monitorías</h2>\n    <p>Las monitorías de desarrollo web empiezan el lunes en la sala de cómputo 2. Los cupos son limitados.</p>\n    <div class=\"botones\">\n      <button type=\"button\">Reservar</button>\n      <button type=\"button\">Cancelar</button>\n    </div>\n  </div>\n  <div class=\"agenda\" id=\"agenda\">\n    <h2>Agenda de la semana</h2>\n    <ul>\n      <li>Martes: charla sobre accesibilidad web</li>\n      <li class=\"agotado\">Miércoles: taller de JavaScript</li>\n      <li>Viernes: feria de proyectos integradores</li>\n    </ul>\n  </div>\n</div>\n<div class=\"aside\">\n  <h2>Recuerda</h2>\n  <p>La biblioteca abre de lunes a sábado.</p>\n</div>\n<div class=\"footer\" id=\"contacto\">\n  <p>Contacto: oficina 101, edificio de Ingeniería.</p>\n</div>",
     "css": "",

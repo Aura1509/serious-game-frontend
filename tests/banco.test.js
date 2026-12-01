@@ -32,7 +32,11 @@ describe('banco de retos', () => {
   it('la base no supera la primera parte y la solución supera todas', () => {
     for (const reto of retos.filter((r) => r.solucion && r.editable !== 'js')) {
       const todos = reto.partes.flatMap((p) => p.criterios);
-      expect(evaluar(documentoCon(reto.base), reto.partes[0].criterios, window).aprobado).toBe(false);
+      const bases = reto.variantes
+        ? reto.variantes.map((variante) => ({ ...reto.base, ...variante.base }))
+        : [reto.base];
+      for (const base of bases)
+        expect(evaluar(documentoCon(base), reto.partes[0].criterios, window).aprobado).toBe(false);
       expect(evaluar(documentoCon({ ...reto.base, ...reto.solucion }), todos, window).aprobado).toBe(true);
     }
   });

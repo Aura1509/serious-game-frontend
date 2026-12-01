@@ -8,8 +8,15 @@ const lateral = new THREE.Vector3();
 const origen = new THREE.Vector3();
 const rayo = new THREE.Ray();
 const cabeza = new THREE.Vector3();
+const frente = new THREE.Vector3();
 const MARGEN = 0.3;
 const TECHO_INTERIOR = 3.4;
+const CENTRO_PORTADA = new THREE.Vector3(0, 0, 10);
+const RADIO_PORTADA = 62;
+const ALTURA_PORTADA = 24;
+const GIRO_PORTADA = 0.045;
+const DISTANCIA_VITRINA = 2.6;
+const ALTURA_VITRINA = 1.25;
 
 export const limitar = (valor, minimo, maximo) => Math.min(maximo, Math.max(minimo, valor));
 
@@ -48,13 +55,55 @@ export function distanciaLibre(bvh, desde, hacia, maximo) {
   return Math.max(0.5, libre);
 }
 
+export function vistaDePortada(tiempo, salida) {
+  const angulo = 0.5 + tiempo * GIRO_PORTADA;
+  salida.posicion.set(
+    CENTRO_PORTADA.x + Math.sin(angulo) * RADIO_PORTADA,
+    ALTURA_PORTADA,
+    CENTRO_PORTADA.z + Math.cos(angulo) * RADIO_PORTADA,
+  );
+  salida.mirar.set(CENTRO_PORTADA.x, 3, CENTRO_PORTADA.z);
+  salida.rapidez = 3;
+  return salida;
+}
+
+export function vistaDeVitrina(avatar, salida) {
+  frente.set(Math.sin(avatar.rotation.y), 0, Math.cos(avatar.rotation.y));
+  salida.posicion.copy(avatar.position).addScaledVector(frente, DISTANCIA_VITRINA);
+  salida.posicion.y += ALTURA_VITRINA;
+  salida.mirar.copy(avatar.position);
+  salida.mirar.y += 0.92;
+  salida.rapidez = 1.6;
+  return salida;
+}
+
+export function salirDeLaVitrina(estado, avatar) {
+  estado.yaw = avatar.rotation.y;
+  estado.pitch = Math.atan2(ALTURA_VITRINA - 1.5, DISTANCIA_VITRINA);
+  estado.distancia = Math.hypot(DISTANCIA_VITRINA, ALTURA_VITRINA - 1.5);
+  estado.yawObjetivo = avatar.rotation.y + Math.PI;
+}
+
+function acercarAngulo(actual, objetivo, k) {
+  return actual + Math.atan2(Math.sin(objetivo - actual), Math.cos(objetivo - actual)) * k;
+}
+
 function seguirAlJugador(estado, { objetivo, bvh, teclas, giro, delta }) {
   if (giro.current) {
     estado.yaw += giro.current * 0.5;
     giro.current = 0;
+    estado.yawObjetivo = null;
   }
+  if (teclas.has('KeyQ') || teclas.has('KeyE')) estado.yawObjetivo = null;
   if (teclas.has('KeyQ')) estado.yaw += delta * 1.8;
   if (teclas.has('KeyE')) estado.yaw -= delta * 1.8;
+  if (Number.isFinite(estado.yawObjetivo)) {
+    const k = 1 - Math.exp(-delta * 2.2);
+    estado.yaw = acercarAngulo(estado.yaw, estado.yawObjetivo, k);
+    estado.pitch += (0.32 - estado.pitch) * k;
+    estado.distancia += (6 - estado.distancia) * k;
+    if (Math.abs(Math.sin((estado.yawObjetivo - estado.yaw) / 2)) < 0.004) estado.yawObjetivo = null;
+  }
   if (teclas.has('+') || teclas.has('NumpadAdd')) estado.distancia -= delta * 4;
   if (teclas.has('-') || teclas.has('NumpadSubtract')) estado.distancia += delta * 4;
   estado.distancia = limitar(estado.distancia, 2.5, 10);
@@ -81,11 +130,11 @@ export function actualizarCamara(camara, estado, opciones) {
   } else {
     seguirAlJugador(estado, opciones);
   }
-  const mezcla = reducirMovimiento || !estado.iniciada ? 1 : 1 - Math.exp(-delta * 8);
+  const mezcla = reducirMovimiento || !estado.iniciada ? 1 : 1 - Math.exp(-delta * (vista?.rapidez ?? 8));
   estado.iniciada = true;
   camara.position.lerp(deseada, mezcla);
   estado.mirando.lerp(mirar, mezcla);
-  if (!vista) {
+  if (!vista && !Number.isFinite(estado.yawObjetivo)) {
     direccion.subVectors(camara.position, estado.mirando);
     const largo = direccion.length();
     if (largo > 1e-3) {
@@ -99,12 +148,32 @@ export function actualizarCamara(camara, estado, opciones) {
 
 const proyectado = new THREE.Vector3();
 
-export function desplazarVista(camara, estado, vista, ancho, alto, delta) {
-  const objetivo = vista && ancho > 900 ? 0.09 : 0;
-  estado.desplazamiento =
-    (estado.desplazamiento ?? 0) + (objetivo - (estado.desplazamiento ?? 0)) * (1 - Math.exp(-delta * 4));
-  if (estado.desplazamiento > 0.002)
-    camara.setViewOffset(ancho, alto, -ancho * estado.desplazamiento, 0, ancho, alto);
+export const anchoDelPanel = (ancho, fraccion = 0.38, maximo = 760) =>
+  Math.min(maximo, Math.max(420, ancho * fraccion));
+
+export function encuadreDelReto(ancho, fraccion = 0.38, maximo = 760) {
+  if (ancho <= 900) return { desplazamiento: 0, alejar: 1 };
+  const panel = 12 + anchoDelPanel(ancho, fraccion, maximo);
+  return { desplazamiento: panel / (2 * ancho), alejar: Math.max(1, (0.7 * ancho) / (ancho - panel)) };
+}
+
+export function desplazarVista(camara, estado, objetivo, ancho, alto, delta) {
+  const k = 1 - Math.exp(-delta * 4);
+  const { desplazamiento = 0, alejar = 1 } =
+    typeof objetivo === 'number' ? { desplazamiento: objetivo } : objetivo;
+  estado.desplazamiento = (estado.desplazamiento ?? 0) + (desplazamiento - (estado.desplazamiento ?? 0)) * k;
+  estado.alejar = (estado.alejar ?? 1) + (alejar - (estado.alejar ?? 1)) * k;
+  const d = estado.desplazamiento;
+  const z = estado.alejar;
+  if (d > 0.002 || z > 1.002)
+    camara.setViewOffset(
+      ancho,
+      alto,
+      ancho / 2 - z * (ancho / 2 + d * ancho),
+      (alto / 2) * (1 - z),
+      ancho * z,
+      alto * z,
+    );
   else if (camara.view?.enabled) camara.clearViewOffset();
 }
 

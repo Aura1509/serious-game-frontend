@@ -1,0 +1,42 @@
+{
+  "id": "E3",
+  "titulo": "Un estilo que no se aplica",
+  "estudiante": "Valeria",
+  "tema": "css",
+  "previo": false,
+  "editable": "css",
+  "base": {
+    "html": "<h2>Monitorías de desarrollo web</h2>\n<p id=\"aviso\">Cupos limitados: inscríbete antes del viernes.</p>\n<p>Las monitorías son los lunes y los miércoles en la sala de cómputo 2.</p>",
+    "css": ".aviso {\n  background-color: #fff3cd;\n  color: #5c3b00;\n  padding: 8px 12px;\n  border-left: 4px solid #e2b41c;\n}",
+    "js": ""
+  },
+  "peticion": "Quiero resaltar el aviso de los cupos con un fondo amarillo, pero el estilo no se aplica. Ya revisé los colores mil veces y están bien, ¿ves algo raro?",
+  "consigna": "El estilo está bien escrito, pero su selector no coincide con el párrafo del aviso. Mira cómo está identificado ese párrafo en el HTML, corrige el selector en el CSS y pulsa Ejecutar.",
+  "criterios": [
+    {
+      "tipo": "estilo",
+      "selector": "#aviso",
+      "propiedad": "background-color",
+      "valor": "rgb(255, 243, 205)",
+      "grupo": "aviso",
+      "mensaje": "El aviso sigue sin fondo amarillo: el selector .aviso busca una clase, pero el párrafo no tiene ninguna clase. Revisa en el HTML cómo está identificado."
+    },
+    {
+      "tipo": "estilo",
+      "selector": "#aviso",
+      "propiedad": "border-left-width",
+      "valor": "4px",
+      "grupo": "aviso",
+      "mensaje": "Conserva el borde izquierdo de 4px del aviso: solo hace falta cambiar el selector."
+    }
+  ],
+  "pista": "En CSS, el punto selecciona una clase (class=\"aviso\") y el numeral selecciona un id (id=\"aviso\"). El párrafo tiene un id.",
+  "exito": "El selector ya coincide con el párrafo y el fondo amarillo se ve.",
+  "gracias": "¡Gracias! Era un punto en vez de un numeral. Me llevo este consejo: cuando un estilo no se aplica, lo primero es revisar que el selector coincida con el HTML.",
+  "despues": [
+    "¡El aviso ya se ve como queríamos! No sabía que un punto y un numeral cambiaran tanto.",
+    "El punto busca una clase y el numeral busca un id. Ya no se me olvida.",
+    "Cuando abran el edificio CSS, ahí vas a ver mucho de selectores. ¡Éxitos!"
+  ],
+  "solucion": "#aviso {\n  background-color: #fff3cd;\n  color: #5c3b00;\n  padding: 8px 12px;\n  border-left: 4px solid #e2b41c;\n}"
+}

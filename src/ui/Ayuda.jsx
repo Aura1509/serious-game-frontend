@@ -56,6 +56,14 @@ export default function Ayuda({ abierta, alCerrar, opciones, alCambiarOpcion }) 
         <label>
           <input
             type="checkbox"
+            checked={opciones.robot}
+            onChange={(evento) => alCambiarOpcion('robot', evento.target.checked)}
+          />
+          El robot me acompaña siempre
+        </label>
+        <label>
+          <input
+            type="checkbox"
             checked={opciones.voz && CON_VOZ}
             disabled={!CON_VOZ}
             onChange={(evento) => alCambiarOpcion('voz', evento.target.checked)}
@@ -63,6 +71,18 @@ export default function Ayuda({ abierta, alCerrar, opciones, alCambiarOpcion }) 
           {CON_VOZ
             ? 'Voz del robot: lee en voz alta lo que dice, con la voz del navegador.'
             : 'Voz del robot: este navegador no tiene voz disponible.'}
+        </label>
+        <label>
+          Hora del día
+          <select
+            value={opciones.horario ?? 'ciclo'}
+            onChange={(evento) => alCambiarOpcion('horario', evento.target.value)}
+          >
+            <option value="ciclo">Ciclo de día y noche</option>
+            <option value="manana">Mañana</option>
+            <option value="tarde">Tarde</option>
+            <option value="noche">Noche</option>
+          </select>
         </label>
       </fieldset>
       <button type="button" className="principal" onClick={alCerrar}>

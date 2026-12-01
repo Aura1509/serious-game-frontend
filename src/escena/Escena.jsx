@@ -1,22 +1,33 @@
-import { Component, Suspense, useMemo, useRef } from 'react';
+import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
 import { PerformanceMonitor, useGLTF, useTexture } from '@react-three/drei';
 import { procesarCampus } from './procesarCampus.js';
 import { crearMateriales, rutasDeTexturas } from './superficies.js';
 import { crearPaisaje } from './paisaje.js';
+import { crearAsientos } from './asientos.js';
 import { vestirAvatar } from './avatar.js';
+import { AVATARES, avatarPorId } from './avatares.js';
+import { retratarAvatares } from './retratos.js';
 import { clipsPorSexo, urlsDeAnimaciones } from './personajes.js';
-import { modelosPorNombre, prepararAnimaciones, urlsDelElenco } from './elenco.js';
+import { DECODIFICADOR_DRACO, modelosPorNombre, prepararAnimaciones, urlsDelElenco } from './elenco.js';
+import { crearReloj } from './horario.js';
 import Ambiente, { Sol } from './Ambiente.jsx';
 import Animados from './Animados.jsx';
 import Baliza from './Baliza.jsx';
+import Anfiteatro from './Anfiteatro.jsx';
+import Bienvenida from './Bienvenida.jsx';
 import Camara from './Camara.jsx';
+import Cartelera from './Cartelera.jsx';
 import Efectos from './Efectos.jsx';
 import Jugador from './Jugador.jsx';
+import LogoCupula from './LogoCupula.jsx';
+import LucesDeNoche from './LucesDeNoche.jsx';
+import NeonDeNoche from './NeonDeNoche.jsx';
 import LuzInterior from './LuzInterior.jsx';
 import Paisaje from './Paisaje.jsx';
 import Pasto from './Pasto.jsx';
+import Pedestal from './Pedestal.jsx';
 import Personas from './Personas.jsx';
 import Robot from './Robot.jsx';
 
@@ -76,18 +87,29 @@ function Mundo({
   capa,
   charla,
   cercana,
+  accionCercana = 'Hablar',
   marcoTablero,
   robot,
+  acompanarRobot = false,
+  robotLejos = false,
   celebrar,
   reducirMovimiento,
+  reloj,
+  avatar,
+  asiento,
+  superados,
+  recientes,
+  cerrados,
+  alRetratos,
   alCambiarCercano,
   alCambiarZona,
   alLlegarAlBorde,
+  alLevantarse,
 }) {
   const { scene } = useGLTF(URL_CAMPUS, false);
   const texturas = useTexture(TEXTURAS);
   const clips = useGLTF(ANIMACIONES, false);
-  const modelos = useGLTF(ELENCO, false);
+  const modelos = useGLTF(ELENCO, DECODIFICADOR_DRACO);
   const materiales = useMemo(() => crearMateriales(texturas), [texturas]);
   const animaciones = useMemo(() => prepararAnimaciones(clipsPorSexo(clips, ANIMACIONES)), [clips]);
   const personajes = useMemo(
@@ -96,10 +118,14 @@ function Mundo({
   );
   const campus = useMemo(() => {
     const procesado = procesarCampus(scene, { materiales });
-    vestirAvatar(procesado, personajes);
+    vestirAvatar(procesado, personajes, avatarPorId(avatar).aspecto);
     return procesado;
-  }, [scene, materiales, personajes]);
+  }, [scene, materiales, personajes, avatar]);
+  useEffect(() => {
+    alRetratos?.(retratarAvatares(personajes, AVATARES));
+  }, [personajes, alRetratos]);
   const paisaje = useMemo(() => crearPaisaje(campus, materiales), [campus, materiales]);
+  const asientos = useMemo(() => crearAsientos(paisaje), [paisaje]);
   const registro = useMemo(() => ({ lista: [] }), []);
   const vista = modo === 'reto' && activo ? (campus.vistas[activo] ?? null) : null;
   const baliza = modo === 'explorar' && objetivo ? campus.puntos[objetivo] : null;
@@ -107,8 +133,14 @@ function Mundo({
   return (
     <>
       <primitive object={campus.escenario} />
-      <Sol key={ligera ? 'ligera' : 'alta'} objetivo={campus.avatar.position} ligera={ligera} />
-      <LuzInterior campus={campus} />
+      <Sol key={ligera ? 'ligera' : 'alta'} objetivo={campus.avatar.position} ligera={ligera} reloj={reloj} />
+      <LuzInterior campus={campus} reloj={reloj} />
+      <LucesDeNoche campus={campus} materiales={materiales} reloj={reloj} ligera={ligera} />
+      <NeonDeNoche campus={campus} reloj={reloj} />
+      <Cartelera campus={campus} superados={superados} recientes={recientes} />
+      <Bienvenida campus={campus} superados={superados} />
+      <Anfiteatro campus={campus} />
+      <LogoCupula campus={campus} />
       <Paisaje paisaje={paisaje} reducirMovimiento={reducirMovimiento} />
       {!ligera && (
         <Pasto
@@ -126,23 +158,32 @@ function Mundo({
         capa={capa}
         charla={charla}
         cercana={cercana}
+        accionCercana={accionCercana}
         personajes={personajes}
         reducirMovimiento={reducirMovimiento}
       />
       <Jugador
         campus={campus}
+        modo={modo}
+        avatar={avatar}
         teclas={teclas}
         activo={modo === 'explorar'}
         correr={correr}
         obstaculos={paisaje.obstaculos}
         registro={registro}
+        asientos={asientos}
+        asiento={asiento}
+        cerrados={cerrados}
         reducirMovimiento={reducirMovimiento}
         alCambiarCercano={alCambiarCercano}
         alCambiarZona={alCambiarZona}
         alLlegarAlBorde={alLlegarAlBorde}
+        alLevantarse={alLevantarse}
       />
+      {modo === 'eleccion' && <Pedestal avatar={campus.avatar} reducirMovimiento={reducirMovimiento} />}
       <Camara
         campus={campus}
+        modo={modo}
         teclas={teclas}
         giro={giro}
         vista={vista}
@@ -154,6 +195,8 @@ function Mundo({
         capa={capa}
         vista={vista}
         mensaje={robot}
+        acompanar={acompanarRobot}
+        lejos={robotLejos}
         destino={objetivo ? campus.puntos[objetivo] : null}
         celebrar={celebrar}
         reducirMovimiento={reducirMovimiento}
@@ -164,19 +207,25 @@ function Mundo({
   );
 }
 
-export default function Escena({ ligera, alBajoRendimiento, ...mundo }) {
+export default function Escena({ ligera, alBajoRendimiento, horario = 'ciclo', reloj: relojDado, ...mundo }) {
   const capa = useRef(null);
+  const [reloj] = useState(() => relojDado ?? crearReloj(horario));
 
   return (
     <>
       <Canvas shadows={SOMBRAS} dpr={ligera ? 1 : [1, 1.5]} gl={RENDER} camera={CAMARA}>
-        <Ambiente ligera={ligera} reducirMovimiento={mundo.reducirMovimiento} />
+        <Ambiente
+          ligera={ligera}
+          reducirMovimiento={mundo.reducirMovimiento}
+          reloj={reloj}
+          horario={horario}
+        />
         <SiFalla alternativa={<CampusProvisional />}>
           <Suspense fallback={null}>
-            <Mundo ligera={ligera} capa={capa} {...mundo} />
+            <Mundo ligera={ligera} capa={capa} reloj={reloj} {...mundo} />
           </Suspense>
         </SiFalla>
-        {!ligera && <Efectos />}
+        {!ligera && <Efectos reloj={reloj} />}
         {alBajoRendimiento && (
           <PerformanceMonitor
             ms={400}

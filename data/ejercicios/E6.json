@@ -1,0 +1,41 @@
+{
+  "id": "E6",
+  "titulo": "Un botón que no responde al clic",
+  "estudiante": "Esteban",
+  "tema": "js",
+  "previo": true,
+  "editable": "js",
+  "base": {
+    "html": "<h2>Bienvenida a la Facultad</h2>\n<p id=\"mensaje\">Pulsa el botón para recibir tu saludo.</p>\n<button type=\"button\" id=\"saludar\">Saludar</button>",
+    "css": "button {\n  background-color: #1a4fd6;\n  color: #ffffff;\n  padding: 8px 16px;\n  border: 0;\n  border-radius: 8px;\n}",
+    "js": "const boton = document.querySelector('#saludar');\nconst mensaje = document.querySelector('#mensaje');\n\nboton.addEventListener('click', function () {\n\n});"
+  },
+  "peticion": "Quiero que al hacer clic en Saludar el párrafo cambie y salude, pero no pasa nada. Ya conecté el botón con addEventListener, aunque creo que dejé la función vacía.",
+  "consigna": "El botón ya escucha el evento click, pero la función que se ejecuta al hacer clic está vacía. Complétala para que cambie el texto del párrafo mensaje por un saludo que incluya la palabra Hola, y pulsa Ejecutar.",
+  "criterios": [
+    {
+      "tipo": "texto",
+      "selector": "#mensaje",
+      "contiene": "Pulsa el botón",
+      "grupo": "saludo",
+      "mensaje": "Antes del clic, el párrafo debe conservar su texto: el cambio va dentro de la función del evento, no fuera de ella."
+    },
+    {
+      "tipo": "clic",
+      "selector": "#saludar",
+      "objetivo": "#mensaje",
+      "contiene": "Hola",
+      "grupo": "saludo",
+      "mensaje": "Al hacer clic en Saludar, el párrafo no cambia. Dentro de la función, cambia el texto de mensaje con textContent."
+    }
+  ],
+  "pista": "Dentro de la función escribe mensaje.textContent = '¡Hola! Te damos la bienvenida a la Facultad.';",
+  "exito": "El botón ya responde: al hacer clic, el párrafo muestra el saludo. Pruébalo en la vista previa.",
+  "gracias": "¡Gracias! La función estaba vacía, por eso el clic no hacía nada. Me quedó claro: addEventListener solo avisa del clic; lo que pasa después lo decide la función.",
+  "despues": [
+    "¡El botón ya cambia el texto cuando hago clic! Lo probé tres veces.",
+    "Entendí que addEventListener solo escucha el clic: lo que pasa después lo escribo en la función.",
+    "En el edificio JavaScript la cartelera va a responder a los clics así. ¡Nos vemos allá!"
+  ],
+  "solucion": "const boton = document.querySelector('#saludar');\nconst mensaje = document.querySelector('#mensaje');\n\nboton.addEventListener('click', function () {\n  mensaje.textContent = '¡Hola! Te damos la bienvenida a la Facultad de Ingeniería.';\n});"
+}

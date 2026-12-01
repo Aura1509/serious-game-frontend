@@ -1,0 +1,45 @@
+{
+  "id": "E1",
+  "titulo": "Una lista que se traga lo que sigue",
+  "estudiante": "Sara",
+  "tema": "html",
+  "previo": false,
+  "editable": "html",
+  "base": {
+    "html": "<h2>Monitorías de la semana</h2>\n<ul>\n  <li>Lunes: HTML</li>\n  <li>Miércoles: CSS</li>\n  <li>Viernes: JavaScript</li>\n<h3>Lugar</h3>\n<p>Sala de cómputo 2, segundo piso.</p>",
+    "css": "",
+    "js": ""
+  },
+  "peticion": "Estoy armando la lista de las monitorías, pero el título Lugar y el párrafo de abajo me quedaron corridos, como si fueran parte de la lista. ¿Me ayudas a ver qué pasó?",
+  "consigna": "Una etiqueta de la lista se abre pero nunca se cierra, así que el navegador mete dentro de ella todo lo que sigue. Encuentra cuál es y ciérrala en el lugar correcto, para que la lista tenga solo sus tres días y el título Lugar y el párrafo queden fuera. Luego pulsa Ejecutar.",
+  "criterios": [
+    {
+      "tipo": "cantidad",
+      "selector": "ul > li",
+      "valor": 3,
+      "grupo": "lista",
+      "mensaje": "La lista debe conservar sus tres días como elementos li."
+    },
+    {
+      "tipo": "no-existe",
+      "selector": "ul h3, ul p",
+      "grupo": "cierre",
+      "mensaje": "El título y el párrafo siguen dentro de la lista: falta cerrarla con </ul> justo después del último </li>."
+    },
+    {
+      "tipo": "existe",
+      "selector": "ul + h3",
+      "grupo": "cierre",
+      "mensaje": "Después de cerrar la lista, el título Lugar debe quedar justo debajo de ella."
+    }
+  ],
+  "pista": "Cada etiqueta que se abre se cierra. Busca el <ul>: su cierre </ul> va en una línea nueva, después del </li> de Viernes.",
+  "exito": "La lista quedó cerrada y el título y el párrafo volvieron a su lugar.",
+  "gracias": "¡Gracias! Era el cierre de la lista. Desde ahora, cada vez que abra una etiqueta escribo su cierre de una vez.",
+  "despues": [
+    "¡Ya cerré la lista y la página quedó en orden! Gracias otra vez.",
+    "Ahora cada vez que abro una etiqueta escribo su cierre de una vez, como me enseñaste.",
+    "En el edificio HTML vas a trabajar con regiones y listas como esta. ¡Suerte con los retos!"
+  ],
+  "solucion": "<h2>Monitorías de la semana</h2>\n<ul>\n  <li>Lunes: HTML</li>\n  <li>Miércoles: CSS</li>\n  <li>Viernes: JavaScript</li>\n</ul>\n<h3>Lugar</h3>\n<p>Sala de cómputo 2, segundo piso.</p>"
+}

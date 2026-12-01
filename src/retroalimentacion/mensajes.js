@@ -9,10 +9,10 @@ export function componerRetroalimentacion(resultado, errores = [], exito = '¡Re
   if (resultado.aprobado) return { aprobado: true, mensajes: [exito] };
   const grupos = new Set();
   const mensajes = [];
-  for (const { criterio, cumple } of resultado.resultados) {
+  for (const { criterio, cumple, mensaje } of resultado.resultados) {
     if (cumple || grupos.has(criterio.grupo)) continue;
     if (criterio.grupo) grupos.add(criterio.grupo);
-    mensajes.push(criterio.mensaje);
+    mensajes.push(mensaje ?? criterio.mensaje);
   }
   return { aprobado: false, mensajes };
 }

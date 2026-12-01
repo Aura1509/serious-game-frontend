@@ -11,6 +11,7 @@ const EXTREMIDAD = /^Avatar_(arm|leg)/;
 const ANIMADO = /^(FLOAT|SPIN|PULSE)_/;
 const SENALADO = /^(Rotulo|SCREEN)_/;
 const PILAR_DEL_ARCO = /^Arco_Pilar[LR]$/;
+const CON_TABLERO = /^INT_(\w+?)_(?:Aula_(A\d)|(Examen))$/;
 export const INICIO_FUERA_DEL_ARCO = 11;
 const PLIEGUE = THREE.MathUtils.degToRad(35);
 const ZONAS = {
@@ -19,6 +20,21 @@ const ZONAS = {
   JS: 'el edificio JavaScript',
   GENAI: 'el laboratorio de IA',
 };
+
+export function giroDe(objeto) {
+  const caja = new THREE.Box3();
+  objeto.traverse((hijo) => {
+    if (!hijo.isMesh) return;
+    hijo.geometry.computeBoundingBox();
+    caja.union(hijo.geometry.boundingBox);
+  });
+  if (caja.isEmpty()) return { eje: 'y', velocidad: 0.6 };
+  const tamano = caja.getSize(new THREE.Vector3());
+  const [menor, medio, mayor] = ['x', 'y', 'z'].sort((a, b) => tamano[a] - tamano[b]);
+  if (tamano[menor] > tamano[medio] * 0.5) return { eje: 'y', velocidad: 0.6 };
+  const radio = tamano[mayor] / 2;
+  return { eje: menor, velocidad: Math.min(0.9, 0.6 * (1.6 / radio)) };
+}
 
 function geometriaDeColision(mallas) {
   const geometrias = mallas.map((malla) => {
@@ -267,17 +283,41 @@ function soloPosiciones(geometria) {
   return resultado;
 }
 
-function geometriaParaCamara(escena, colisionador) {
+const esTransparente = (objeto) => [objeto.material].flat().some((material) => material.transparent);
+
+const FUSIONADO = /^(Superficie_|Fusion_)/;
+
+function unirSuperficies(escena, colisionador, incluir) {
   const partes = [soloPosiciones(colisionador.geometry)];
   escena.updateMatrixWorld(true);
   escena.traverseVisible((objeto) => {
-    if (!objeto.isMesh || SIN_CAMARA.test(objeto.name)) return;
-    if (!/^(Superficie_|Fusion_)/.test(objeto.name) || objeto.material.transparent) return;
+    if (!objeto.isMesh || esTransparente(objeto) || !incluir(objeto)) return;
     partes.push(soloPosiciones(objeto.geometry).applyMatrix4(objeto.matrixWorld));
   });
   const unida = mergeGeometries(partes, false);
   unida.boundsTree = new MeshBVH(unida);
   return unida;
+}
+
+function geometriaParaCamara(escena, colisionador) {
+  return unirSuperficies(
+    escena,
+    colisionador,
+    (objeto) => FUSIONADO.test(objeto.name) && !SIN_CAMARA.test(objeto.name),
+  );
+}
+
+const HOJA_DE_PUERTA = /^(HTML|CSS|JS|GENAI)_Puerta(_Izquierda|_Derecha)?$/;
+
+function esHojaDePuerta(objeto) {
+  for (let actual = objeto; actual; actual = actual.parent) {
+    if (HOJA_DE_PUERTA.test(actual.name)) return true;
+  }
+  return false;
+}
+
+function geometriaDelJugador(escena, colisionador, excluidos) {
+  return unirSuperficies(escena, colisionador, (objeto) => !excluidos.has(objeto) && !esHojaDePuerta(objeto));
 }
 
 export function ubicarEntrada(pilares, puntos) {
@@ -301,10 +341,12 @@ export function procesarCampus(escena, opciones = {}) {
   const partesAvatar = [];
   const animados = [];
   const pilares = [];
+  const cierres = {};
 
   escena.traverse((objeto) => {
     if (COLISION_PUERTA.test(objeto.name)) {
       objeto.visible = false;
+      cierres[objeto.name.split('_')[1]] = new THREE.Box3().setFromObject(objeto);
     } else if (SOLIDO.test(objeto.name)) {
       objeto.visible = false;
       objeto.traverse((hijo) => hijo.isMesh && solidos.add(hijo));
@@ -318,11 +360,16 @@ export function procesarCampus(escena, opciones = {}) {
       partesAvatar.push(objeto);
     } else if (ANIMADO.test(objeto.name)) {
       objeto.traverse((hijo) => excluidos.add(hijo));
+      const giro = giroDe(objeto);
+      const engranajes = animados.filter((animado) => /Engranaje/.test(animado.objeto.name)).length;
       animados.push({
         objeto,
         tipo: objeto.name.split('_')[0],
         posicion: objeto.position.clone(),
-        rotacion: objeto.rotation.y,
+        eje: giro.eje,
+        rotacion: objeto.rotation[giro.eje],
+        velocidad: giro.velocidad,
+        sentido: /Engranaje/.test(objeto.name) && engranajes % 2 ? -1 : 1,
         escala: objeto.scale.clone(),
         fase: animados.length * 0.7,
       });
@@ -337,8 +384,8 @@ export function procesarCampus(escena, opciones = {}) {
   const avatar = armarAvatar(partesAvatar);
   const vistas = {};
   for (const nombre of Object.keys(puntos)) {
-    const aula = /^INT_(\w+)_Aula_(A\d)$/.exec(nombre);
-    const tablero = aula && tableros[`Rotulo_${aula[1]}_Tablero_${aula[2]}`];
+    const punto = CON_TABLERO.exec(nombre);
+    const tablero = punto && tableros[`Rotulo_${punto[1]}_Tablero_${punto[2] ?? punto[3]}`];
     if (tablero) vistas[nombre] = vistaDeTablero(tablero, colisionador.geometry.boundsTree);
   }
   const zonas = [{ nombre: 'la plaza central', centro: new THREE.Vector3(), radio: 20 }];
@@ -361,6 +408,7 @@ export function procesarCampus(escena, opciones = {}) {
   });
   const puertas = prepararPuertas(escena);
   const camara = geometriaParaCamara(escena, colisionador);
+  const jugador = geometriaDelJugador(escena, colisionador, excluidos);
 
   escena.userData.campus = {
     escenario: escena,
@@ -372,8 +420,10 @@ export function procesarCampus(escena, opciones = {}) {
     zonas,
     mallasFusionadas,
     puertas,
+    cierres,
     entrada,
     bvhCamara: camara.boundsTree,
+    bvhJugador: jugador.boundsTree,
   };
   return escena.userData.campus;
 }

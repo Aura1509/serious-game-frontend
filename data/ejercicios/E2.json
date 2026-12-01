@@ -1,0 +1,39 @@
+{
+  "id": "E2",
+  "titulo": "Una imagen que no dice nada",
+  "estudiante": "Juan Pablo",
+  "tema": "html",
+  "previo": false,
+  "editable": "html",
+  "base": {
+    "html": "<h2>Feria de proyectos integradores</h2>\n<img\n  src=\"afiche-feria.svg\"\n  width=\"240\"\n  height=\"140\"\n>\n<p>Viernes a las 2 de la tarde en la plazoleta de Ingeniería.</p>",
+    "css": "img {\n  display: block;\n  margin: 8px 0;\n  border-radius: 12px;\n}",
+    "js": ""
+  },
+  "peticion": "Puse el afiche de la feria en mi página, pero una compañera que usa lector de pantalla me dijo que ahí solo escucha «imagen» y nada más. ¿Qué le falta?",
+  "consigna": "El lector de pantalla no puede ver el afiche, así que necesita un texto que lo describa. Agrega a la etiqueta img el atributo que guarda ese texto, con una descripción corta de lo que muestra el afiche, y pulsa Ejecutar.",
+  "criterios": [
+    {
+      "tipo": "existe",
+      "selector": "img",
+      "grupo": "imagen",
+      "mensaje": "El afiche debe seguir en la página como una imagen img."
+    },
+    {
+      "tipo": "atributo",
+      "selector": "img",
+      "atributo": "alt",
+      "grupo": "imagen",
+      "mensaje": "La imagen sigue sin texto alternativo: agrega el atributo alt con una descripción corta del afiche."
+    }
+  ],
+  "pista": "El atributo se llama alt y va dentro de la etiqueta img, en una línea más, por ejemplo: alt=\"Afiche de la feria de proyectos\".",
+  "exito": "Ahora el lector de pantalla lee la descripción del afiche en lugar de decir solo «imagen».",
+  "gracias": "¡Gracias! Con el alt mi compañera ya sabe qué muestra el afiche. Me quedó este consejo: el alt describe lo que se ve, sin empezar con «imagen de».",
+  "despues": [
+    "¡Mi compañera ya escuchó qué muestra el afiche! Me dijo que ahora sí entiende la página.",
+    "Voy a revisar el alt de todas las imágenes del proyecto, una por una.",
+    "En el aula 3 del edificio HTML hay un reto justo de esto, se llama «Dale voz a la foto»."
+  ],
+  "solucion": "<h2>Feria de proyectos integradores</h2>\n<img\n  src=\"afiche-feria.svg\"\n  alt=\"Afiche de la feria de proyectos integradores, el viernes a las 2 de la tarde\"\n  width=\"240\"\n  height=\"140\"\n>\n<p>Viernes a las 2 de la tarde en la plazoleta de Ingeniería.</p>"
+}

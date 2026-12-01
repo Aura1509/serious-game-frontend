@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ejercicio de la zona de estudio",
+  "description": "Estructura de cada archivo de data/ejercicios/<ID>.json: un ejercicio corto que un estudiante sentado con su portátil pide ayuda para terminar.",
+  "type": "object",
+  "required": [
+    "id",
+    "titulo",
+    "estudiante",
+    "tema",
+    "editable",
+    "base",
+    "peticion",
+    "consigna",
+    "criterios",
+    "pista",
+    "exito",
+    "gracias",
+    "solucion"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^E[0-9]+$",
+      "description": "Identificador del ejercicio, por ejemplo E1."
+    },
+    "titulo": {
+      "type": "string"
+    },
+    "estudiante": {
+      "type": "string",
+      "description": "Nombre exacto de un estudiante sentado de la lista ESTUDIO (src/escena/conversaciones.js). Cada estudiante tiene como máximo un ejercicio."
+    },
+    "tema": {
+      "enum": ["html", "css", "js"],
+      "description": "Tema del juego que repasa el ejercicio."
+    },
+    "previo": {
+      "type": "boolean",
+      "default": false,
+      "description": "true si repasa conocimientos previos a los retos, sobre todo de JavaScript. El panel lo marca como Repaso."
+    },
+    "editable": {
+      "enum": ["html", "css", "js"],
+      "description": "Capa que corrige quien ayuda."
+    },
+    "base": {
+      "type": "object",
+      "description": "Código del estudiante tal como lo tiene en su portátil, con el error por corregir.",
+      "properties": {
+        "html": {
+          "type": "string"
+        },
+        "css": {
+          "type": "string"
+        },
+        "js": {
+          "type": "string"
+        }
+      }
+    },
+    "peticion": {
+      "type": "string",
+      "description": "Lo que el estudiante dice al acercarse: una o dos frases en su voz pidiendo ayuda."
+    },
+    "consigna": {
+      "type": "string",
+      "description": "Lo que hay que corregir, en cinco oraciones o menos (RF-05, RNF-06)."
+    },
+    "criterios": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Lo que debe cumplir la página corregida, con la misma forma que los criterios de los retos.",
+      "items": {
+        "type": "object",
+        "required": ["tipo", "mensaje"],
+        "properties": {
+          "tipo": {
+            "enum": [
+              "existe",
+              "no-existe",
+              "cantidad",
+              "texto",
+              "orden",
+              "estilo",
+              "contenedor",
+              "atributo",
+              "ancla",
+              "alternativo",
+              "clic"
+            ]
+          },
+          "selector": {
+            "type": "string"
+          },
+          "valor": {},
+          "minimo": {
+            "type": "integer",
+            "description": "En cantidad, mínimo de elementos del selector. En alternativo, mínimo de caracteres del alt (10 si no se indica)."
+          },
+          "maximo": {
+            "type": "integer",
+            "description": "En cantidad, máximo de elementos del selector."
+          },
+          "contiene": {
+            "type": "string",
+            "description": "En texto y clic, fragmento que debe tener el texto. En ancla, fragmento que debe tener el elemento destino del enlace."
+          },
+          "textos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "En orden, fragmentos que los elementos del selector deben contener en ese orden."
+          },
+          "rotulo": {
+            "type": "string",
+            "description": "En ancla, texto exacto del enlace que se revisa; sin él se revisan todos los del selector."
+          },
+          "internos": {
+            "type": "boolean",
+            "description": "En ancla, exige que los enlaces sean anclas de la misma página (href que empieza por #)."
+          },
+          "mensajeSinHref": {
+            "type": "string",
+            "description": "En ancla, mensaje si el enlace no tiene href o está vacío. Admite {texto} y {href}."
+          },
+          "mensajeRuta": {
+            "type": "string",
+            "description": "En ancla con internos o contiene, mensaje si el href no es un ancla. Admite {texto} y {href}."
+          },
+          "mensajeSinDestino": {
+            "type": "string",
+            "description": "En ancla, mensaje si ningún elemento tiene el id del href. Admite {texto} y {href}."
+          },
+          "mensajeOtroDestino": {
+            "type": "string",
+            "description": "En ancla con contiene, mensaje si el destino existe pero no contiene ese texto. Admite {texto} y {href}."
+          },
+          "mensajeVacio": {
+            "type": "string",
+            "description": "En alternativo, mensaje si la imagen no tiene alt o está vacío. Admite {alt} y {archivo}."
+          },
+          "mensajeArchivo": {
+            "type": "string",
+            "description": "En alternativo, mensaje si el alt parece un nombre de archivo. Admite {alt} y {archivo}."
+          },
+          "mensajePrefijo": {
+            "type": "string",
+            "description": "En alternativo, mensaje si el alt empieza por «imagen», «foto» o similares. Admite {alt} y {archivo}."
+          },
+          "mensajeCorto": {
+            "type": "string",
+            "description": "En alternativo, mensaje si el alt tiene menos caracteres que minimo. Admite {alt} y {archivo}."
+          },
+          "exacto": {
+            "type": "boolean",
+            "description": "En texto y clic, compara el texto completo del elemento (sin espacios a los lados) en vez de buscar contiene dentro de él."
+          },
+          "propiedad": {
+            "type": "string"
+          },
+          "etiqueta": {
+            "enum": ["article", "section", "div"],
+            "description": "Contenedor esperado en el tipo contenedor."
+          },
+          "atributo": {
+            "type": "string",
+            "description": "En el tipo atributo, nombre del atributo que todos los elementos del selector deben tener con un valor no vacío."
+          },
+          "objetivo": {
+            "type": "string",
+            "description": "En el tipo clic, selector del elemento cuyo texto se comprueba después de hacer clic en selector."
+          },
+          "grupo": {
+            "type": "string",
+            "description": "Los criterios de un mismo grupo se revisan en orden y solo se muestra el mensaje del primero que falla."
+          },
+          "mensaje": {
+            "type": "string",
+            "description": "Retroalimentación si el criterio no se cumple (RF-04). En ancla y alternativo se usa cuando no hay un mensaje más específico."
+          }
+        }
+      }
+    },
+    "pista": {
+      "type": "string",
+      "description": "La única pista del robot, disponible desde el principio."
+    },
+    "exito": {
+      "type": "string",
+      "description": "Mensaje al superar el ejercicio."
+    },
+    "gracias": {
+      "type": "string",
+      "description": "Agradecimiento del estudiante, en su voz, más un consejo corto."
+    },
+    "despues": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      },
+      "description": "Lo que dice el estudiante después de recibir la ayuda: aparece en su viñeta al cerrar el ejercicio y cada vez que se le habla luego."
+    },
+    "solucion": {
+      "type": "string",
+      "description": "La capa editable resuelta. Las pruebas comprueban que la base no supera los criterios y la solución sí."
+    }
+  }
+}

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { crearMaterialesVegetales, texturaDeFronda, texturaDeRacimo } from './follaje.js';
 import { ocupacionDelCampus } from './ocupacion.js';
+import { SILLAS_OCUPADAS } from './sillasOcupadas.js';
 import { crearBosque, crearEdificiosLejanos, crearTerreno, extenderColision } from './terreno.js';
 import {
   crearArbolFrondoso,
@@ -135,6 +136,16 @@ const PISOS_DE_ESTUDIO = [
 const COLORES_DE_SILLA = ['#e8743b', '#2bb5a8', '#e2b41c', '#2b3a67'];
 const COLORES_DE_CUADERNO = ['#d8343c', '#3e7cb1', '#4f9a4a', '#f2c230'];
 
+export function repartirUtiles(sillas) {
+  const ocupadas = new Set(SILLAS_OCUPADAS);
+  return {
+    conPortatil: sillas.filter((_, i) => ocupadas.has(i)),
+    conCuaderno: sillas
+      .filter((_, i) => !ocupadas.has(i))
+      .map((silla, i) => ({ ...silla, color: COLORES_DE_CUADERNO[i % COLORES_DE_CUADERNO.length] })),
+  };
+}
+
 export function zonaDeEstudio(entrada) {
   if (!entrada) return null;
   const { arco, afuera } = entrada;
@@ -230,10 +241,7 @@ function mallasDeEstudio(estudio, materiales) {
     roughness: 0.3,
   });
   const papel = new THREE.MeshStandardMaterial({ name: 'Cuadernos', color: '#ffffff', roughness: 0.8 });
-  const conPortatil = estudio.sillas.filter((_, i) => i % 2 === 0);
-  const conCuaderno = estudio.sillas
-    .filter((_, i) => i % 2 === 1)
-    .map((s, i) => ({ ...s, color: COLORES_DE_CUADERNO[i % COLORES_DE_CUADERNO.length] }));
+  const { conPortatil, conCuaderno } = repartirUtiles(estudio.sillas);
   return [
     ...pisos,
     instanciar(mesa.tapa, materiales?.maderaPropia ?? metal, estudio.mesas),

@@ -4,7 +4,9 @@ export function animarObjetos(lista, tiempo) {
     if (animado.tipo === 'FLOAT') {
       animado.objeto.position.y = animado.posicion.y + Math.sin(t * 1.5) * 0.15;
     } else if (animado.tipo === 'SPIN') {
-      animado.objeto.rotation.y = animado.rotacion + t * 0.6;
+      const eje = animado.eje ?? 'y';
+      animado.objeto.rotation[eje] =
+        animado.rotacion + t * (animado.velocidad ?? 0.6) * (animado.sentido ?? 1);
     } else if (animado.tipo === 'PULSE') {
       animado.objeto.scale.copy(animado.escala).multiplyScalar(1 + Math.sin(t * 2.5) * 0.05);
     }

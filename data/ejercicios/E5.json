@@ -1,0 +1,33 @@
+{
+  "id": "E5",
+  "titulo": "Una función que no devuelve nada",
+  "estudiante": "Santiago",
+  "tema": "js",
+  "previo": true,
+  "editable": "js",
+  "base": {
+    "html": "<h2>Créditos del semestre</h2>\n<p>Desarrollo de Software I tiene 3 créditos y Proyecto Integrador I tiene 4.</p>\n<p id=\"total\">Calculando...</p>",
+    "css": "#total {\n  font-weight: 700;\n}",
+    "js": "function sumar(a, b) {\n  const total = a + b;\n}\n\nconst parrafo = document.querySelector('#total');\nparrafo.textContent = 'En total son ' + sumar(3, 4) + ' créditos.';"
+  },
+  "peticion": "Estoy repasando funciones antes de ir a los retos. Mi función suma bien, pero en la página sale «En total son undefined créditos», ¿qué me falta?",
+  "consigna": "La función sumar calcula el total, pero no se lo entrega a quien la llama, así que la página recibe undefined. Haz que la función devuelva el resultado, para que el párrafo diga «En total son 7 créditos.», y pulsa Ejecutar.",
+  "criterios": [
+    {
+      "tipo": "texto",
+      "selector": "#total",
+      "contiene": "En total son 7 créditos.",
+      "exacto": true,
+      "mensaje": "El párrafo todavía no dice «En total son 7 créditos.»: la función calcula el total, pero no lo devuelve a quien la llama."
+    }
+  ],
+  "pista": "Una función entrega un valor con la palabra return. Agrega return total; como última línea dentro de sumar.",
+  "exito": "La función ya devuelve el total y el párrafo muestra los 7 créditos.",
+  "gracias": "¡Gracias! Era el return. Ya lo anoté: calcular algo dentro de una función no sirve de nada si no lo devuelvo.",
+  "despues": [
+    "¡La suma ya sale bien! Era solo el return, qué susto me di.",
+    "Ahora pruebo cada función antes de usarla, para ver si de verdad devuelve algo.",
+    "Esto te va a servir en el edificio JavaScript. ¡Vas muy bien!"
+  ],
+  "solucion": "function sumar(a, b) {\n  const total = a + b;\n  return total;\n}\n\nconst parrafo = document.querySelector('#total');\nparrafo.textContent = 'En total son ' + sumar(3, 4) + ' créditos.';"
+}

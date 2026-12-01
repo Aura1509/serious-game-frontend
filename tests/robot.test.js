@@ -11,7 +11,14 @@ import {
   saludo,
   siguienteConsejo,
 } from '../src/asistente/guion.js';
-import { crearEstadoRobot, crearRobot, moverRobot, puntoDeVuelo } from '../src/escena/robot.js';
+import {
+  crearEstadoRobot,
+  crearRobot,
+  moverRobot,
+  presenciaDelRobot,
+  puntoDeDescanso,
+  puntoDeVuelo,
+} from '../src/escena/robot.js';
 import { leerPreferencia } from '../src/ui/preferencias.js';
 
 function bvhDe(...mallas) {
@@ -51,7 +58,7 @@ describe('robot asistente', () => {
     camara.updateMatrixWorld();
     const objetivo = puntoDeVuelo(new THREE.Vector3(), new THREE.Vector3(), camara);
     expect(objetivo.x).toBeGreaterThan(0.8);
-    expect(objetivo.y).toBeCloseTo(1.62);
+    expect(objetivo.y).toBeCloseTo(1.68);
     const robot = crearRobot();
     const estado = crearEstadoRobot();
     moverRobot(robot, estado, { objetivo: new THREE.Vector3(), dt: 1 / 60 });
@@ -130,5 +137,46 @@ describe('guion del robot', () => {
     const vacio = { getItem: () => null, setItem: () => {} };
     expect(leerPreferencia('consejos-del-robot', vacio, true)).toBe(true);
     expect(leerPreferencia('voz-del-robot', vacio)).toBe(false);
+  });
+});
+
+describe('distancia del robot', () => {
+  it('descansa lejos, arriba y detras de la camara cuando no tiene nada que decir', () => {
+    const camara = new THREE.PerspectiveCamera();
+    camara.position.set(0, 2, 6);
+    camara.lookAt(0, 1, 0);
+    camara.updateMatrixWorld(true);
+    const jugador = new THREE.Vector3(0, 0, 0);
+    const cerca = puntoDeVuelo(new THREE.Vector3(), jugador, camara);
+    const lejos = puntoDeDescanso(new THREE.Vector3(), jugador, camara);
+    expect(cerca.distanceTo(jugador)).toBeLessThan(2.2);
+    expect(lejos.distanceTo(jugador)).toBeGreaterThan(6);
+    expect(lejos.y).toBeGreaterThan(cerca.y + 1);
+    expect(lejos.z).toBeGreaterThan(5);
+  });
+});
+
+describe('robot en cortocircuito', () => {
+  it('pone los ojos en X rojos con la expresión averiado', () => {
+    const robot = crearRobot();
+    const estado = crearEstadoRobot();
+    const objetivo = new THREE.Vector3(0, 1.6, 0);
+    for (let i = 0; i < 40; i++) moverRobot(robot, estado, { objetivo, dt: 1 / 30, expresion: 'averiado' });
+    const uniformes = robot.materiales.pantalla.uniforms;
+    expect(uniformes.uAveriado.value).toBeGreaterThan(0.9);
+    expect(uniformes.uFeliz.value).toBeLessThan(0.1);
+    for (let i = 0; i < 40; i++) moverRobot(robot, estado, { objetivo, dt: 1 / 30, expresion: 'feliz' });
+    expect(uniformes.uAveriado.value).toBeLessThan(0.1);
+  });
+});
+
+describe('robot despedido', () => {
+  it('desaparece del todo en menos de un segundo y vuelve al llamarlo', () => {
+    let presencia = 1;
+    for (let i = 0; i < 30; i++) presencia = presenciaDelRobot(presencia, true, 1 / 30);
+    expect(presencia).toBe(0);
+    for (let i = 0; i < 12; i++) presencia = presenciaDelRobot(presencia, false, 1 / 30);
+    expect(presencia).toBe(1);
+    expect(presenciaDelRobot(1, true, 1 / 30, true)).toBe(0);
   });
 });

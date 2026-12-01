@@ -1,0 +1,143 @@
+{
+  "id": "H2",
+  "edificio": "html",
+  "lugar": "Edificio HTML · Piso 2 · Aula 2",
+  "titulo": "La receta del champús",
+  "contenido": "Títulos, texto y listas",
+  "ra": "RA-F1",
+  "complemento": false,
+  "editable": "html",
+  "base": {
+    "html": "<header>\n  <p>Cartelera de la Facultad de Ingeniería</p>\n  <p>Escuela de Ingeniería de Sistemas y Computación</p>\n</header>\n<main>\n  <section class=\"cafeteria\" id=\"cafeteria\">\n    <p>Cafetería: la receta del champús</p>\n    <p>Ingredientes</p>\n    <p>Maíz cocido</p>\n    <p>Panela</p>\n    <p>Hojas de naranjo agrio</p>\n    <p>Lulo</p>\n    <p>Piña</p>\n    <p>Pasos</p>\n    <p>Cocina el maíz hasta que se abra.</p>\n    <p>Prepara un melado con la panela y las hojas de naranjo.</p>\n    <p>Mezcla el maíz con el melado y déjalo enfriar.</p>\n    <p>Agrega el lulo y la piña picados.</p>\n    <p>Sirve bien frío.</p>\n  </section>\n</main>",
+    "css": "body {\n  font-family: system-ui, sans-serif;\n  color: #1b1f24;\n}\n.cafeteria {\n  border-radius: 12px;\n  background: #fff6d6;\n}",
+    "js": ""
+  },
+  "partes": [
+    {
+      "teoria": "Los títulos muestran cómo se organiza la página. El h1 es el título de la página y va una sola vez; cada sección lleva su propio h2, y si una sección tiene partes, estas usan h3. Las listas también tienen significado. En una lista ul el orden no importa, como en la lista de compras: los ingredientes se pueden comprar en cualquier orden. En una lista ol el orden sí importa, como en los pasos de una receta: si los cambias de lugar, el resultado sale mal. En el ejemplo, los pasos de un pastel en ul se leen en cualquier orden; en ol quedan numerados y en el orden correcto.",
+      "consigna": "La cafetería mandó su receta del champús como párrafos sueltos. Marca el título de la cartelera con h1 y el nombre de la receta, que es el título de la sección, con h2. Pon los ingredientes en una lista ul y los pasos en una lista ol, cada uno dentro de su li. Mira cómo cambia el tablero mientras escribes y, al terminar, pulsa Ejecutar.",
+      "criterios": [
+        {
+          "tipo": "existe",
+          "selector": "h1",
+          "grupo": "titulo",
+          "mensaje": "Falta el h1: el título de la cartelera es el título de la página y va en h1."
+        },
+        {
+          "tipo": "cantidad",
+          "selector": "h1",
+          "maximo": 1,
+          "grupo": "titulo",
+          "mensaje": "Hay más de un h1 y el título de la página es uno solo. Deja en h1 solo el título de la cartelera; el nombre de la receta va en h2."
+        },
+        {
+          "tipo": "texto",
+          "selector": "h1",
+          "contiene": "Cartelera",
+          "grupo": "titulo",
+          "mensaje": "El h1 es el título de la página: Cartelera de la Facultad de Ingeniería. El nombre de la receta es el título de su sección y va en h2."
+        },
+        {
+          "tipo": "existe",
+          "selector": ".cafeteria h2",
+          "grupo": "seccion",
+          "mensaje": "Falta el h2 de la sección: el nombre de la receta es su título y va en h2."
+        },
+        {
+          "tipo": "cantidad",
+          "selector": ".cafeteria h2",
+          "maximo": 1,
+          "grupo": "seccion",
+          "mensaje": "La sección tiene más de un h2 y cada sección lleva uno solo, el de su nombre. Ingredientes y Pasos son partes de la sección: déjalos como párrafos o márcalos con h3."
+        },
+        {
+          "tipo": "texto",
+          "selector": ".cafeteria h2",
+          "contiene": "champús",
+          "grupo": "seccion",
+          "mensaje": "El h2 de la sección es el nombre de la receta: Cafetería: la receta del champús."
+        },
+        {
+          "tipo": "existe",
+          "selector": ".cafeteria ul",
+          "grupo": "ingredientes",
+          "mensaje": "Los ingredientes siguen sin lista. Van en ul, una lista sin orden, porque se pueden comprar en cualquier orden."
+        },
+        {
+          "tipo": "texto",
+          "selector": ".cafeteria ul",
+          "contiene": "Lulo",
+          "grupo": "ingredientes",
+          "mensaje": "La lista ul no tiene los ingredientes. Los ingredientes van en ul porque se pueden comprar en cualquier orden; los pasos no, porque su orden importa."
+        },
+        {
+          "tipo": "cantidad",
+          "selector": ".cafeteria ul li",
+          "minimo": 5,
+          "grupo": "ingredientes",
+          "mensaje": "Cada ingrediente va en su propio li dentro de la lista ul. Son cinco: maíz, panela, hojas de naranjo, lulo y piña."
+        },
+        {
+          "tipo": "existe",
+          "selector": ".cafeteria ol",
+          "grupo": "pasos",
+          "mensaje": "Los pasos siguen sin lista. Van en ol, una lista ordenada, porque si se desordenan el champús sale mal."
+        },
+        {
+          "tipo": "texto",
+          "selector": ".cafeteria ol",
+          "contiene": "Cocina el maíz",
+          "grupo": "pasos",
+          "mensaje": "La lista ol no tiene los pasos. Los pasos van en ol porque su orden importa: si se desordenan, el champús sale mal."
+        },
+        {
+          "tipo": "cantidad",
+          "selector": ".cafeteria ol li",
+          "minimo": 5,
+          "grupo": "pasos",
+          "mensaje": "Cada paso va en su propio li dentro de la lista ol. Son cinco, desde cocinar el maíz hasta servir."
+        },
+        {
+          "tipo": "orden",
+          "selector": ".cafeteria ol li",
+          "textos": ["Cocina el maíz", "melado", "Mezcla", "lulo y la piña", "Sirve"],
+          "grupo": "pasos",
+          "mensaje": "Los pasos quedaron en otro orden. En una lista ol el orden importa: si se desordenan, el champús sale mal. Primero se cocina el maíz y al final se sirve."
+        },
+        {
+          "tipo": "cantidad",
+          "selector": ".cafeteria ul",
+          "maximo": 1,
+          "grupo": "listas",
+          "mensaje": "Hay más de una lista ul. Solo los ingredientes van en ul; los pasos van en ol porque su orden importa."
+        },
+        {
+          "tipo": "cantidad",
+          "selector": ".cafeteria ol",
+          "maximo": 1,
+          "grupo": "listas",
+          "mensaje": "Hay más de una lista ol. Solo los pasos van en ol; los ingredientes van en ul porque se pueden comprar en cualquier orden."
+        },
+        {
+          "tipo": "no-existe",
+          "selector": ":not(ul):not(ol) > li",
+          "grupo": "listas",
+          "mensaje": "Hay un li fuera de una lista. Cada li va dentro de ul o de ol: la lista es la que le da sentido."
+        }
+      ],
+      "ejemplo": {
+        "antes": "<ul>\n  <li>Hornea la mezcla</li>\n  <li>Bate los huevos</li>\n</ul>",
+        "despues": "<ol>\n  <li>Bate los huevos</li>\n  <li>Hornea la mezcla</li>\n</ol>"
+      },
+      "pistas": [
+        "Primero los títulos: el h1 es el título de la cartelera y el h2 el nombre de la receta. Después decide cuál lista lleva orden y cuál no.",
+        "Los ingredientes se pueden comprar en cualquier orden: van en <ul>. Los pasos tienen un orden que importa: van en <ol>. Cada elemento de una lista va entre <li> y </li>.",
+        "Deja <h1>Cartelera de la Facultad de Ingeniería</h1> en el header y <h2>Cafetería: la receta del champús</h2> en la sección. Los ingredientes van entre <ul> y </ul>, los pasos entre <ol> y </ol>, y cada línea entre <li> y </li>."
+      ],
+      "exito": "¡La receta quedó bien marcada! Un lector de pantalla anuncia el título de la página, el de la sección y las dos listas: una de cinco ingredientes sin orden y otra numerada con los cinco pasos."
+    }
+  ],
+  "solucion": {
+    "html": "<header>\n  <h1>Cartelera de la Facultad de Ingeniería</h1>\n  <p>Escuela de Ingeniería de Sistemas y Computación</p>\n</header>\n<main>\n  <section class=\"cafeteria\" id=\"cafeteria\">\n    <h2>Cafetería: la receta del champús</h2>\n    <h3>Ingredientes</h3>\n    <ul>\n      <li>Maíz cocido</li>\n      <li>Panela</li>\n      <li>Hojas de naranjo agrio</li>\n      <li>Lulo</li>\n      <li>Piña</li>\n    </ul>\n    <h3>Pasos</h3>\n    <ol>\n      <li>Cocina el maíz hasta que se abra.</li>\n      <li>Prepara un melado con la panela y las hojas de naranjo.</li>\n      <li>Mezcla el maíz con el melado y déjalo enfriar.</li>\n      <li>Agrega el lulo y la piña picados.</li>\n      <li>Sirve bien frío.</li>\n    </ol>\n  </section>\n</main>"
+  }
+}

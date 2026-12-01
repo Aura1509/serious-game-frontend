@@ -42,10 +42,15 @@ export const MARCHAS = {
   caminar: [['caminar', 0]],
   pasear: [['pasear', 0]],
 };
+const PRESTADOS = ['caminarRapido', 'correr', 'correrRapido', 'aire'];
 const CUADRO_EN_EL_AIRE = 5;
 const qPadre = new THREE.Quaternion();
 const qGiro = new THREE.Quaternion();
+const qGrupo = new THREE.Quaternion();
 const eje = new THREE.Vector3();
+const lateral = new THREE.Vector3();
+const frente = new THREE.Vector3();
+const ARRIBA = new THREE.Vector3(0, 1, 0);
 
 export function urlsDeAnimaciones() {
   const nombres = new Set(Object.values(ARCHIVOS).flatMap((archivos) => Object.values(archivos)));
@@ -80,15 +85,24 @@ export function clipsPorSexo(gltfs, urls = urlsDeAnimaciones()) {
     for (const [nombre, archivo] of Object.entries(archivos)) {
       const gltf = porArchivo[archivo];
       if (!gltf?.animations[0]) continue;
-      resultado[sexo][nombre] = { clip: limpiarClip(gltf.animations[0], nombre), escena: gltf.scene };
+      resultado[sexo][nombre] = {
+        clip: limpiarClip(gltf.animations[0], nombre),
+        escena: gltf.scene,
+        fuente: sexo,
+      };
     }
     const carrera = resultado[sexo].correrRapido;
     if (carrera) {
       resultado[sexo].aire = {
         clip: THREE.AnimationUtils.subclip(carrera.clip, 'aire', CUADRO_EN_EL_AIRE, CUADRO_EN_EL_AIRE + 1),
         escena: carrera.escena,
+        fuente: sexo,
       };
     }
+  }
+  for (const nombre of PRESTADOS) {
+    if (resultado.m && !resultado.m[nombre] && resultado.f?.[nombre])
+      resultado.m[nombre] = resultado.f[nombre];
   }
   return resultado;
 }
@@ -114,18 +128,44 @@ export function marchasDe(tipo, acciones) {
   return propias.length ? propias : MARCHAS.caminar;
 }
 
-export function girarHueso(hueso, angulo) {
+export function girarHueso(hueso, angulo, ejeDelMundo = ARRIBA) {
   if (!hueso?.parent || !angulo) return;
   hueso.parent.getWorldQuaternion(qPadre).invert();
-  eje.set(0, 1, 0).applyQuaternion(qPadre).normalize();
+  eje.copy(ejeDelMundo).applyQuaternion(qPadre).normalize();
   hueso.quaternion.premultiply(qGiro.setFromAxisAngle(eje, angulo));
+}
+
+const AJUSTADOS = ['brazoI', 'brazoD', 'antebrazoI', 'antebrazoD', 'cuello', 'cabeza'];
+
+function poseDelMixer(personaje) {
+  personaje.poseDelMixer ??= AJUSTADOS.map((nombre) => personaje.huesos[nombre])
+    .filter(Boolean)
+    .map((hueso) => [hueso, hueso.quaternion.clone()]);
+  return personaje.poseDelMixer;
+}
+
+function despegarBrazos(personaje) {
+  const { brazoI, brazoD, antebrazoI, antebrazoD } = personaje.huesos;
+  if (!brazoI || !brazoD || !antebrazoI || !antebrazoD) return;
+  const sentado = Math.min(1, (personaje.pesos.sentado ?? 0) + (personaje.pesos.sentadoHablar ?? 0));
+  personaje.grupo.getWorldQuaternion(qGrupo);
+  const abrir = (personaje.abrirBrazos ?? 0) * (1 - sentado);
+  if (abrir > 0.001) {
+    frente.set(0, 0, 1).applyQuaternion(qGrupo);
+    girarHueso(brazoI, abrir, frente);
+    girarHueso(brazoD, -abrir, frente);
+  }
+  const alzar = (personaje.alzarManos ?? 0) * sentado;
+  if (alzar > 0.001) {
+    lateral.set(1, 0, 0).applyQuaternion(qGrupo);
+    girarHueso(antebrazoI, -alzar, lateral);
+    girarHueso(antebrazoD, -alzar, lateral);
+  }
 }
 
 export function animarPersonaje(personaje, entrada, dt) {
   const { rapidez = 0, sentado = 0, hablar = 0, saludar = 0, aire = 0, mirar = 0, reducir = false } = entrada;
-  const { acciones, marchas } = personaje;
-  const velocidades = VELOCIDAD_NATURAL[personaje.sexo];
-  const escala = personaje.escala ?? 1;
+  const { acciones, marchas, pasos } = personaje;
   const metas = {};
   const sumar = (nombre, peso) => {
     if (acciones[nombre] && peso > 0) metas[nombre] = (metas[nombre] ?? 0) + peso;
@@ -150,11 +190,7 @@ export function animarPersonaje(personaje, entrada, dt) {
     else if (hablar) sumar('hablar', quieto);
     else sumar(personaje.mirando && !reducir ? 'mirar' : 'quieto', quieto);
     sumar('aire', aire);
-    const zancada = mezcla.reduce(
-      (suma, [nombre, peso]) =>
-        suma + peso * velocidades[nombre] * escala * acciones[nombre].getClip().duration,
-      0,
-    );
+    const zancada = mezcla.reduce((suma, [nombre, peso]) => suma + peso * pasos[nombre], 0);
     personaje.fase = (personaje.fase + (tiempo * rapidez) / zancada) % 1;
     for (const [nombre] of marchas)
       acciones[nombre].time = personaje.fase * acciones[nombre].getClip().duration;
@@ -168,7 +204,11 @@ export function animarPersonaje(personaje, entrada, dt) {
     personaje.pesos[nombre] = actual + ((metas[nombre] ?? 0) - actual) * k;
     accion.setEffectiveWeight(personaje.pesos[nombre]);
   }
+  const pose = poseDelMixer(personaje);
+  for (const [hueso, copia] of pose) hueso.quaternion.copy(copia);
   personaje.mixer.update(tiempo);
+  for (const [hueso, copia] of pose) copia.copy(hueso.quaternion);
+  despegarBrazos(personaje);
   if (mirar) {
     girarHueso(personaje.huesos.cuello, mirar * 0.35);
     girarHueso(personaje.huesos.cabeza, mirar * 0.5);
@@ -198,7 +238,7 @@ export function ponerGafas(personaje, { oscuras = true, adelante = 0.028 } = {})
   const marco = new THREE.MeshStandardMaterial({ color: '#1b1b1f', roughness: 0.4 });
   const gafas = new THREE.Group();
   gafas.name = 'Gafas';
-  const radio = Math.max(0.018, separacion * 0.34);
+  const radio = Math.max(0.018, (ojoD.userData.radio ?? separacion * 0.3) * 1.15);
   for (const lado of [-1, 1]) {
     const lente = new THREE.Mesh(new THREE.CircleGeometry(radio, 20), material);
     lente.renderOrder = 2;

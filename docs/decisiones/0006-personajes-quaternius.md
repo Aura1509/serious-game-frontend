@@ -1,6 +1,6 @@
 # 0006. Personajes low-poly de Quaternius con animaciones de Rocketbox
 
-- **Estado:** aceptada
+- **Estado:** reemplazada por [0008](0008-avatares-propios.md)
 - **Fecha:** 2026-11-08
 
 ## Contexto

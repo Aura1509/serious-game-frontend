@@ -5,7 +5,12 @@ export const COLOR_OJOS = '#45f08a';
 const ESCALA = 0.9;
 const RADIO = 0.28;
 const ALTO_LIBRE = 0.6;
-const EXPRESIONES = { feliz: 'uFeliz', pensar: 'uPensar', preocupado: 'uPreocupado' };
+const EXPRESIONES = {
+  feliz: 'uFeliz',
+  pensar: 'uPensar',
+  preocupado: 'uPreocupado',
+  averiado: 'uAveriado',
+};
 
 const VERTICES = /* glsl */ `
 varying vec2 vUv;
@@ -23,6 +28,7 @@ uniform float uBoca;
 uniform float uFeliz;
 uniform float uPensar;
 uniform float uPreocupado;
+uniform float uAveriado;
 uniform vec2 uMirada;
 uniform float uTiempo;
 varying vec2 vUv;
@@ -36,6 +42,11 @@ float arco(vec2 p, float radio, float grosor, float lado) {
   return max(abs(length(p) - radio) - grosor, -p.y * lado);
 }
 
+float equis(vec2 q) {
+  vec2 a = abs(q);
+  return max(abs(a.x - a.y) * 0.7071 - 0.02, max(a.x, a.y) - 0.072);
+}
+
 float ojo(vec2 p, float lado) {
   vec2 q = p - uMirada * vec2(0.045, 0.03);
   float alto = mix(0.012, 0.11, uAbierto);
@@ -43,7 +54,8 @@ float ojo(vec2 p, float lado) {
   d = mix(d, arco(q + vec2(0.0, 0.03), 0.068, 0.022, 1.0), uFeliz);
   float parpado = (q.y - 0.035 + 0.5 * lado * q.x) / 1.118;
   d = mix(d, max(caja(q, vec2(0.066, alto * 0.85), 0.058), parpado), uPreocupado);
-  return mix(d, caja(q - vec2(0.022, 0.035), vec2(0.06, alto * 0.75 + 0.01), 0.05), uPensar);
+  d = mix(d, caja(q - vec2(0.022, 0.035), vec2(0.06, alto * 0.75 + 0.01), 0.05), uPensar);
+  return mix(d, equis(p), uAveriado);
 }
 
 float boca(vec2 p) {
@@ -52,7 +64,9 @@ float boca(vec2 p) {
   float d = mix(arco(q - vec2(0.0, 0.065), 0.085, 0.014, -1.0), caja(q, vec2(0.08, mix(0.016, 0.06, uBoca)), 0.035), abre);
   d = mix(d, max(length(q * vec2(1.0, 1.3)) - 0.095, q.y - 0.012), uFeliz * (1.0 - abre));
   d = mix(d, length(q - vec2(0.05, 0.005)) - 0.03, uPensar * (1.0 - abre));
-  return mix(d, arco(q + vec2(0.0, 0.05), 0.07, 0.014, 1.0), uPreocupado * (1.0 - abre));
+  d = mix(d, arco(q + vec2(0.0, 0.05), 0.07, 0.014, 1.0), uPreocupado * (1.0 - abre));
+  float zigzag = max(abs(q.y - 0.02 * sin(q.x * 75.0)) - 0.012, abs(q.x) - 0.095);
+  return mix(d, zigzag, uAveriado * (1.0 - abre));
 }
 
 void main() {
@@ -65,7 +79,9 @@ void main() {
   float halo = exp(-max(d, 0.0) * 26.0) * 0.4;
   float lineas = 0.88 + 0.12 * sin(vUv.y * 150.0 - uTiempo * 3.0);
   vec3 color = vec3(0.006, 0.018, 0.024) + vec3(0.0, 0.03, 0.028) * (1.0 - length(p));
-  color += uColor * (trazo * 2.6 + halo) * lineas;
+  vec3 tinte = mix(uColor, vec3(1.0, 0.16, 0.1), uAveriado);
+  float falla = 1.0 - uAveriado * 0.55 * step(0.55, fract(uTiempo * 6.0 + sin(uTiempo * 23.0) * 0.3));
+  color += tinte * (trazo * 2.6 + halo) * lineas * falla;
   color += vec3(0.07) * smoothstep(0.55, 0.0, length(p - vec2(-0.5, 0.38)));
   color *= 1.0 - smoothstep(-0.05, 0.0, marco) * 0.6;
   gl_FragColor = vec4(color, 1.0);
@@ -86,6 +102,8 @@ const atras = new THREE.Vector3();
 const meta = new THREE.Vector3();
 const lado = new THREE.Vector3();
 const frente = new THREE.Vector3();
+const enPantalla = new THREE.Vector3();
+const rayoVista = new THREE.Ray();
 
 const limitar = (valor, minimo, maximo) => Math.min(maximo, Math.max(minimo, valor));
 const diferencia = (angulo) => Math.atan2(Math.sin(angulo), Math.cos(angulo));
@@ -126,6 +144,7 @@ function crearMateriales() {
         uFeliz: { value: 0 },
         uPensar: { value: 0 },
         uPreocupado: { value: 0 },
+        uAveriado: { value: 0 },
         uMirada: { value: new THREE.Vector2() },
         uTiempo: { value: 0 },
       },
@@ -253,30 +272,98 @@ export function crearEstadoRobot() {
     saludo: 0,
     senal: 0,
     festejo: 0,
-    expresion: { feliz: 0, pensar: 0, preocupado: 0 },
+    expresion: { feliz: 0, pensar: 0, preocupado: 0, averiado: 0 },
   };
 }
 
-export function puntoDeVuelo(salida, jugador, camara, interior = 0) {
+function ejesDeLaCamara(camara) {
   derecha.setFromMatrixColumn(camara.matrixWorld, 0).setY(0);
   atras.setFromMatrixColumn(camara.matrixWorld, 2).setY(0);
   if (derecha.lengthSq() < 1e-6) derecha.set(1, 0, 0);
   if (atras.lengthSq() < 1e-6) atras.set(0, 0, 1);
   derecha.normalize();
   atras.normalize();
+}
+
+export function puntoDeVuelo(salida, jugador, camara, interior = 0) {
+  ejesDeLaCamara(camara);
   salida
     .copy(jugador)
-    .addScaledVector(derecha, THREE.MathUtils.lerp(0.95, 0.65, interior))
-    .addScaledVector(atras, 0.25);
-  salida.y = jugador.y + THREE.MathUtils.lerp(1.62, 1.5, interior);
+    .addScaledVector(derecha, THREE.MathUtils.lerp(1.05, 0.7, interior))
+    .addScaledVector(atras, 0.2);
+  salida.y = jugador.y + THREE.MathUtils.lerp(1.68, 1.52, interior);
   return salida;
 }
 
-export function puntoEnElAula(salida, vista) {
+export function presenciaDelRobot(actual, ausente, dt, reducir = false) {
+  const meta = ausente ? 0 : 1;
+  if (reducir) return meta;
+  const paso = dt * (ausente ? 1.25 : 3);
+  return meta > actual ? Math.min(meta, actual + paso) : Math.max(meta, actual - paso);
+}
+
+export function puntoDeDescanso(salida, jugador, camara, interior = 0) {
+  ejesDeLaCamara(camara);
+  salida
+    .copy(jugador)
+    .addScaledVector(derecha, THREE.MathUtils.lerp(2.8, 1.5, interior))
+    .addScaledVector(atras, THREE.MathUtils.lerp(6.5, 3.4, interior));
+  salida.y = jugador.y + THREE.MathUtils.lerp(3.2, 2.3, interior);
+  return salida;
+}
+
+const CANDIDATOS = [
+  [1, 0.34, 0, 0.35],
+  [2, 0.34, 0.25, 0.35],
+  [2, -1.2, -0.45, 1.2],
+  [2, -2, -0.45, 1.6],
+  [2, -0.5, -0.5, 0.6],
+  [1, -1.2, 0.45, 0.8],
+];
+
+function visibleFueraDelTablero(punto, camara, bvh, rectangulo) {
+  enPantalla.copy(punto).project(camara);
+  if (Math.abs(enPantalla.x) > 0.9 || Math.abs(enPantalla.y) > 0.82 || enPantalla.z > 1) return false;
+  const [minX, maxX, minY, maxY] = rectangulo;
+  const sobre =
+    enPantalla.x > minX - 0.08 &&
+    enPantalla.x < maxX + 0.08 &&
+    enPantalla.y > minY - 0.1 &&
+    enPantalla.y < maxY + 0.12;
+  if (sobre) return false;
+  if (!bvh) return true;
+  hacia.subVectors(punto, camara.position);
+  const distancia = hacia.length();
+  rayoVista.set(camara.position, hacia.normalize());
+  const choque = bvh.raycastFirst(rayoVista, THREE.DoubleSide, 0, distancia);
+  return !choque || choque.distance > distancia - 0.3;
+}
+
+export function puntoEnElAula(salida, vista, camara = null, bvh = null) {
   const [izquierda, derechaArriba] = vista.esquinas;
   lado.subVectors(derechaArriba, izquierda).normalize();
   frente.subVectors(vista.posicion, vista.mirar).setY(0).normalize();
-  return salida.copy(derechaArriba).addScaledVector(lado, 0.34).addScaledVector(frente, 0.35);
+  const candidato = (indice) => {
+    const [esquina, aLado, arriba, adelante] = CANDIDATOS[indice];
+    return salida
+      .copy(vista.esquinas[esquina])
+      .addScaledVector(lado, aLado)
+      .addScaledVector(frente, adelante)
+      .setY(vista.esquinas[esquina].y + arriba);
+  };
+  if (!camara) return candidato(0);
+  const rectangulo = [Infinity, -Infinity, Infinity, -Infinity];
+  for (const esquina of vista.esquinas) {
+    enPantalla.copy(esquina).project(camara);
+    rectangulo[0] = Math.min(rectangulo[0], enPantalla.x);
+    rectangulo[1] = Math.max(rectangulo[1], enPantalla.x);
+    rectangulo[2] = Math.min(rectangulo[2], enPantalla.y);
+    rectangulo[3] = Math.max(rectangulo[3], enPantalla.y);
+  }
+  for (let i = 0; i < CANDIDATOS.length; i++) {
+    if (visibleFueraDelTablero(candidato(i), camara, bvh, rectangulo)) return salida;
+  }
+  return candidato(0);
 }
 
 function suavizar(actual, objetivo, velocidad, tiempo, dt) {

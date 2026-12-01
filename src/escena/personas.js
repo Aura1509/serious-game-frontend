@@ -1,25 +1,51 @@
 import * as THREE from 'three';
 import { buscarRuta, consultar } from './ocupacion.js';
-import { ENTRADA, ESTUDIO, PERSONAJES, PROFESORES, SENTADOS } from './conversaciones.js';
+import { ENTRADA, ESTUDIO, GRADAS, PERSONAJES, PROFESORES, SENTADOS } from './conversaciones.js';
 import { crearHumano, posarHumano } from './humano.js';
-import { animarPersonaje, ponerGafas } from './personajes.js';
-import { animarCara, crearPersonaje } from './elenco.js';
-import { crearBaston, crearSillaDeRuedas, rodarSilla } from './ayudas.js';
+import { animarPersonaje, girarHueso, ponerGafas } from './personajes.js';
+import { HUESOS, animarCara, crearPersonaje } from './elenco.js';
+import { crearAudifono, crearBaston, crearMuletas, crearSillaDeRuedas, rodarSilla } from './ayudas.js';
+import { MERIENDAS } from './meriendas.js';
 import { crearAzar } from './vegetacion.js';
+import { SILLAS_OCUPADAS } from './sillasOcupadas.js';
 
 const ASIENTO_BANCA = 0.47;
 const ASIENTO_SILLA = 0.5;
 const ASIENTO_DEL_CLIP = 0.48;
+const ASIENTO_GRADA = 0.3;
+const MARGEN_GRADA = THREE.MathUtils.degToRad(3);
+const LUGARES_GRADA = [
+  { grada: 0, fraccion: -0.4 },
+  { grada: 0, fraccion: 0.35 },
+  { grada: 1, fraccion: -0.1 },
+  { grada: 1, fraccion: 0.65 },
+  { grada: 2, fraccion: -0.65 },
+  { grada: 2, fraccion: 0.15 },
+];
+const PIERNAS = [
+  [HUESOS.leftUpperLeg, HUESOS.leftLowerLeg, HUESOS.leftFoot],
+  [HUESOS.rightUpperLeg, HUESOS.rightLowerLeg, HUESOS.rightFoot],
+];
+const GRADA = /^Anfiteatro_Grada_\d+$/;
+const vertice = new THREE.Vector3();
+const lateral = new THREE.Vector3();
+const qGrupo = new THREE.Quaternion();
 const ZANCADA = 1.3;
 const SALUDO = 2.6;
 const VISIBLE = 75;
 const LETRERO = 14;
 const CARA_VISIBLE = 30;
-const SILLAS_OCUPADAS = [0, 3, 6, 9, 10, 13];
+const PISADA = 0.2;
 const rayo = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
 const direccion = new THREE.Vector3();
 const hastaJugador = new THREE.Vector3();
 const mano = new THREE.Vector3();
+const CARRIL = 0.35;
+const meta = new THREE.Vector3();
+const inicioDelTramo = new THREE.Vector3();
+const sentidoDelTramo = new THREE.Vector3();
+const haciaOtra = new THREE.Vector3();
+const empuje = new THREE.Vector3();
 const suavizar = (ritmo, dt) => 1 - Math.exp(-ritmo * dt);
 const envolver = (angulo) => Math.atan2(Math.sin(angulo), Math.cos(angulo));
 
@@ -48,6 +74,21 @@ function anilloDeLaPlaza(rejilla) {
   return null;
 }
 
+function holgurasDeLaRuta(rejilla, puntos) {
+  return puntos.slice(1).map((hasta, i) => {
+    const desde = puntos[i];
+    const pasos = Math.max(1, Math.ceil(desde.distanceTo(hasta) / 0.5));
+    let minima = Infinity;
+    for (let s = 0; s <= pasos; s++) {
+      const t = s / pasos;
+      const x = desde.x + (hasta.x - desde.x) * t;
+      const z = desde.z + (hasta.z - desde.z) * t;
+      minima = Math.min(minima, consultar(rejilla, x, z).bloqueo);
+    }
+    return minima;
+  });
+}
+
 export function crearRutas(puntos, rejilla) {
   const rutas = [];
   const anillo = anilloDeLaPlaza(rejilla);
@@ -63,6 +104,7 @@ export function crearRutas(puntos, rejilla) {
     const ruta = buscarRuta(rejilla, desde, hasta);
     if (ruta && ruta.length > 1) rutas.push({ puntos: ruta, vuelta: false });
   }
+  for (const ruta of rutas) ruta.holguras = holgurasDeLaRuta(rejilla, ruta.puntos);
   return rutas;
 }
 
@@ -78,8 +120,7 @@ function prepararPersona(datos, id, azar, recursos) {
       altura: datos.perfil.altura,
     });
     personaje.fase = azar();
-    if (datos.perfil.gafas)
-      ponerGafas(personaje, { oscuras: datos.perfil.gafas === 'oscuras', adelante: 0.024 });
+    if (datos.perfil.gafas === 'oscuras') ponerGafas(personaje, { oscuras: true, adelante: 0.012 });
   } else {
     humano = crearHumano(datos.perfil);
     grupo.add(humano.grupo);
@@ -128,6 +169,39 @@ function darBaston(persona) {
   persona.baston = { pivote: baston.grupo, largo: baston.largo };
 }
 
+function dejarMuletas(persona) {
+  const muletas = crearMuletas();
+  muletas.grupo.position.set(0.52, 0, -0.04);
+  muletas.grupo.rotation.set(-0.3, 0, 0.1);
+  persona.grupo.add(muletas.grupo);
+}
+
+function darAudifono(persona) {
+  const personaje = persona.personaje;
+  if (!personaje) return;
+  const { cabezaReal, cabeza, ojoD, ojoI } = personaje.huesos;
+  const ancla = cabezaReal ?? cabeza;
+  if (!ancla || !ojoD || !ojoI) return;
+  personaje.grupo.updateMatrixWorld(true);
+  const derecho = ojoD.getWorldPosition(new THREE.Vector3());
+  const izquierdo = ojoI.getWorldPosition(new THREE.Vector3());
+  const separacion = derecho.distanceTo(izquierdo);
+  const oreja = derecho
+    .clone()
+    .add(izquierdo)
+    .multiplyScalar(0.5)
+    .addScaledVector(derecho.clone().sub(izquierdo).normalize(), separacion * 1.45);
+  oreja.y -= separacion * 0.1;
+  oreja.z -= separacion * 1.1;
+  const audifono = crearAudifono();
+  ancla.matrixWorld
+    .clone()
+    .invert()
+    .multiply(new THREE.Matrix4().makeTranslation(oreja.x, oreja.y, oreja.z))
+    .decompose(audifono.position, audifono.quaternion, audifono.scale);
+  ancla.add(audifono);
+}
+
 function moverBaston(persona) {
   const { pivote, largo } = persona.baston;
   persona.personaje.huesos.manoD.getWorldPosition(mano);
@@ -167,6 +241,184 @@ function colocar(persona, lugar) {
   persona.giroBase = lugar.giro;
 }
 
+function medirGrada(objeto, centro) {
+  const caja = new THREE.Box3().setFromObject(objeto);
+  if (caja.isEmpty()) return null;
+  const puntos = [];
+  const suma = new THREE.Vector2();
+  objeto.traverse((hijo) => {
+    const posiciones = hijo.isMesh ? hijo.geometry.getAttribute('position') : null;
+    if (!posiciones) return;
+    hijo.updateWorldMatrix(true, false);
+    for (let i = 0; i < posiciones.count; i++) {
+      vertice.fromBufferAttribute(posiciones, i).applyMatrix4(hijo.matrixWorld);
+      if (vertice.y < caja.max.y - 0.02) continue;
+      const radio = Math.hypot(vertice.x - centro.x, vertice.z - centro.z);
+      if (radio < 1e-3) continue;
+      const punto = { radio, angulo: Math.atan2(vertice.z - centro.z, vertice.x - centro.x) };
+      puntos.push(punto);
+      suma.x += Math.cos(punto.angulo);
+      suma.y += Math.sin(punto.angulo);
+    }
+  });
+  if (!puntos.length) return null;
+  const angulo = Math.atan2(suma.y, suma.x);
+  const grada = {
+    altura: caja.max.y,
+    piso: caja.min.y,
+    interior: Infinity,
+    exterior: 0,
+    angulo,
+    abertura: 0,
+    centro: { x: centro.x, z: centro.z },
+  };
+  for (const punto of puntos) {
+    grada.interior = Math.min(grada.interior, punto.radio);
+    grada.exterior = Math.max(grada.exterior, punto.radio);
+    grada.abertura = Math.max(grada.abertura, Math.abs(envolver(punto.angulo - angulo)));
+  }
+  return grada;
+}
+
+export function gradasDelCampus(escenario) {
+  if (!escenario) return [];
+  const plaza = escenario.getObjectByName('Plaza_Piso');
+  const centro = plaza
+    ? new THREE.Box3().setFromObject(plaza).getCenter(new THREE.Vector3())
+    : new THREE.Vector3();
+  const gradas = [];
+  escenario.traverse((objeto) => {
+    if (!GRADA.test(objeto.name)) return;
+    const grada = medirGrada(objeto, centro);
+    if (grada) gradas.push(grada);
+  });
+  gradas.sort((a, b) => a.interior - b.interior);
+  gradas.forEach((grada, i) => {
+    if (i) grada.piso = gradas[i - 1].altura;
+  });
+  return gradas;
+}
+
+export function lugarEnGrada(grada, fraccion) {
+  const angulo = grada.angulo + fraccion * Math.max(0, grada.abertura - MARGEN_GRADA);
+  const radio = grada.interior + ASIENTO_GRADA;
+  const x = grada.centro.x + Math.cos(angulo) * radio;
+  const z = grada.centro.z + Math.sin(angulo) * radio;
+  return { x, y: grada.piso, z, giro: Math.atan2(grada.centro.x - x, grada.centro.z - z) };
+}
+
+function posarSentado(personaje) {
+  animarPersonaje(personaje, { sentado: 1, reducir: true }, 0);
+  personaje.grupo.updateMatrixWorld(true);
+}
+
+function subidaAlGirar(vector, angulo) {
+  return vector.y * Math.cos(angulo) + vector.z * Math.sin(angulo) - vector.y;
+}
+
+function anguloParaSubir(subida, meta, maximo) {
+  let bajo = 0;
+  let alto = maximo;
+  for (let i = 0; i < 32; i++) {
+    const medio = (bajo + alto) / 2;
+    if (subida(medio) < meta) bajo = medio;
+    else alto = medio;
+  }
+  return (bajo + alto) / 2;
+}
+
+function doblarPiernas(persona, restaurar) {
+  if (restaurar) {
+    for (const [hueso, copia] of persona.piernas) hueso.quaternion.copy(copia);
+    return;
+  }
+  persona.personaje.grupo.getWorldQuaternion(qGrupo);
+  lateral.set(1, 0, 0).applyQuaternion(qGrupo);
+  for (const [hueso, copia, angulo] of persona.piernas) {
+    copia.copy(hueso.quaternion);
+    girarHueso(hueso, angulo, lateral);
+  }
+}
+
+function estirarPiernas(persona, subida) {
+  const personaje = persona.personaje;
+  const local = (hueso) => personaje.grupo.worldToLocal(hueso.getWorldPosition(new THREE.Vector3()));
+  const huesos = [];
+  for (const nombres of PIERNAS) {
+    const [muslo, pantorrilla, pie] = nombres.map((nombre) => personaje.escena.getObjectByName(nombre));
+    if (!muslo || !pantorrilla || !pie) return;
+    const cadera = local(muslo);
+    const rodilla = local(pantorrilla);
+    const femur = rodilla.clone().sub(cadera);
+    const tibia = local(pie).sub(rodilla);
+    const porElMuslo = (a) => subidaAlGirar(femur, a) + subidaAlGirar(tibia, a);
+    const anguloMuslo = anguloParaSubir(porElMuslo, subida * 0.35, 0.5);
+    const anguloPantorrilla = anguloParaSubir(
+      (a) => subidaAlGirar(femur, anguloMuslo) + subidaAlGirar(tibia, anguloMuslo + a),
+      subida,
+      1.3,
+    );
+    huesos.push(
+      [muslo, muslo.quaternion.clone(), -anguloMuslo],
+      [pantorrilla, pantorrilla.quaternion.clone(), -anguloPantorrilla],
+      [pie, pie.quaternion.clone(), anguloMuslo + anguloPantorrilla],
+    );
+  }
+  persona.piernas = huesos;
+  doblarPiernas(persona, false);
+}
+
+function sentarEnGrada(persona, grada, lugar) {
+  persona.tipo = 'sentada';
+  colocar(persona, lugar);
+  persona.obstaculo = null;
+  persona.asiento = grada.altura - grada.piso;
+  const personaje = persona.personaje;
+  if (!personaje) return;
+  const desnivel = persona.asiento - ASIENTO_DEL_CLIP * personaje.escala;
+  personaje.grupo.position.y = desnivel;
+  posarSentado(personaje);
+  if (desnivel < -0.01) estirarPiernas(persona, -desnivel);
+}
+
+function ponerEnMano(persona, objeto, mano) {
+  const personaje = persona.personaje;
+  if (!personaje) {
+    const hueso = persona.humano?.huesos[mano];
+    if (!hueso) return;
+    objeto.position.set(0, -0.03, 0.04);
+    hueso.add(objeto);
+    return;
+  }
+  const hueso = personaje.huesos[mano];
+  if (!hueso) return;
+  posarSentado(personaje);
+  const agarre = hueso.getWorldPosition(new THREE.Vector3());
+  const dedos = hueso.children.find((hijo) => hijo.isBone);
+  if (dedos) agarre.lerp(dedos.getWorldPosition(new THREE.Vector3()), 0.6);
+  agarre.y += 0.015;
+  hueso.matrixWorld
+    .clone()
+    .invert()
+    .multiply(new THREE.Matrix4().makeTranslation(agarre.x, agarre.y, agarre.z))
+    .decompose(objeto.position, objeto.quaternion, objeto.scale);
+  hueso.add(objeto);
+}
+
+function dejarEnGrada(persona, objeto, lado) {
+  objeto.position.set(lado * 0.55, persona.asiento, -0.1);
+  objeto.rotation.y = lado > 0 ? 0.35 : -Math.PI / 2 - 0.3;
+  persona.grupo.add(objeto);
+}
+
+function darMerienda(persona, tipo) {
+  const merienda = MERIENDAS[tipo];
+  if (!merienda) return;
+  const objeto = merienda.crear();
+  if (merienda.mano) ponerEnMano(persona, objeto, merienda.mano);
+  else dejarEnGrada(persona, objeto, merienda.lado);
+}
+
 export function crearPersonas({
   extras = {},
   rutas,
@@ -174,6 +426,7 @@ export function crearPersonas({
   cantidad,
   puntos = null,
   estudio = null,
+  gradas = null,
   semilla = 21,
 }) {
   const azar = crearAzar(semilla);
@@ -187,10 +440,13 @@ export function crearPersonas({
     persona.tramo = Math.floor(azar() * (ruta.puntos.length - 1));
     persona.sentido = 1;
     persona.velocidad = persona.tipo === 'silla' ? 0.9 : 1.05 + azar() * 0.3;
+    persona.atasco = 0;
+    persona.libre = 0;
     persona.grupo.position.lerpVectors(ruta.puntos[persona.tramo], ruta.puntos[persona.tramo + 1], azar());
     persona.obstaculo = { x: 0, y: 0, z: 0, radio: persona.tipo === 'silla' ? 0.5 : 0.3 };
     if (persona.tipo === 'silla') sentarEnSilla(persona);
     if (datos.tipo === 'baston') darBaston(persona);
+    if (datos.tipo === 'audifono') darAudifono(persona);
     lista.push(persona);
   });
   const sentar = (persona, banca) => {
@@ -199,10 +455,13 @@ export function crearPersonas({
     persona.grupo.translateZ(0.06);
     persona.obstaculo = null;
   };
-  const comunes = bancas.filter((banca) => !banca.entrada);
+  const comunes = bancas
+    .filter((banca) => !banca.entrada)
+    .sort((a, b) => a.x * a.x + a.z * a.z - (b.x * b.x + b.z * b.z));
   SENTADOS.slice(0, comunes.length).forEach((datos, i) => {
     const persona = prepararPersona(datos, PERSONAJES.length + i, azar, extras.personajes);
     sentar(persona, comunes[i]);
+    if (datos.tipo === 'muletas') dejarMuletas(persona);
     lista.push(persona);
   });
   if (puntos) {
@@ -264,22 +523,106 @@ export function crearPersonas({
       lista.push(persona);
     });
   }
+  if (gradas?.length) {
+    const base = PERSONAJES.length + SENTADOS.length + PROFESORES.length + ENTRADA.length + ESTUDIO.length;
+    GRADAS.forEach((datos, i) => {
+      const lugar = LUGARES_GRADA[i % LUGARES_GRADA.length];
+      const grada = gradas[lugar.grada % gradas.length];
+      const persona = prepararPersona(datos, base + i, azar, extras.personajes);
+      sentarEnGrada(persona, grada, lugarEnGrada(grada, lugar.fraccion));
+      darMerienda(persona, datos.lleva);
+      lista.push(persona);
+    });
+  }
   moverPersonas(lista, new THREE.Vector3(1e4, 0, 1e4), null, 0, true, null);
   return lista;
 }
 
-function alturaDelSuelo(bvh, x, y, z) {
+function alturaDelSuelo(bvh, x, y, z, rumbo = null) {
   if (!bvh) return y;
-  rayo.origin.set(x, y + 1.2, z);
-  const impacto = bvh.raycastFirst(rayo, THREE.DoubleSide, 0, 4);
-  return impacto ? impacto.point.y : y;
+  let altura = -Infinity;
+  for (const lado of rumbo ? [-1, 0, 1] : [0]) {
+    const dx = rumbo ? -rumbo.z * PISADA * lado : 0;
+    const dz = rumbo ? rumbo.x * PISADA * lado : 0;
+    rayo.origin.set(x + dx, y + 1.2, z + dz);
+    const impacto = bvh.raycastFirst(rayo, THREE.DoubleSide, 0, 4);
+    if (impacto) altura = Math.max(altura, impacto.point.y);
+  }
+  return altura === -Infinity ? y : altura;
 }
 
 function girarHacia(grupo, objetivo, dt) {
   grupo.rotation.y += envolver(objetivo - grupo.rotation.y) * suavizar(8, dt);
 }
 
-function avanzar(persona, jugador, bvh, dt) {
+function metaDelTramo(persona) {
+  const { puntos, holguras } = persona.ruta;
+  const adelante = persona.sentido > 0;
+  const destino = puntos[adelante ? persona.tramo + 1 : persona.tramo];
+  inicioDelTramo.copy(puntos[adelante ? persona.tramo : persona.tramo + 1]);
+  sentidoDelTramo.subVectors(destino, inicioDelTramo).setY(0).normalize();
+  const holgura = holguras?.[persona.tramo] ?? Infinity;
+  const carril = Math.max(0, Math.min(CARRIL + (persona.id % 4) * 0.12, holgura - 0.6));
+  meta.set(destino.x - sentidoDelTramo.z * carril, destino.y, destino.z + sentidoDelTramo.x * carril);
+  return holgura;
+}
+
+function abrirPaso(persona, lista, rumbo) {
+  const posicion = persona.grupo.position;
+  const propio = persona.obstaculo?.radio ?? 0.3;
+  let ritmo = 1;
+  empuje.set(0, 0, 0);
+  for (const otra of lista ?? []) {
+    if (otra === persona || !otra.obstaculo) continue;
+    const suya = otra.grupo.position;
+    if (Math.abs(suya.y - posicion.y) > 1.5) continue;
+    haciaOtra.set(suya.x - posicion.x, 0, suya.z - posicion.z);
+    const distancia = haciaOtra.length();
+    const espacio = propio + otra.obstaculo.radio + 0.15;
+    if (distancia < 1e-4 || distancia > espacio + 0.8) continue;
+    const delante = haciaOtra.dot(rumbo);
+    const lado = haciaOtra.z * rumbo.x - haciaOtra.x * rumbo.z;
+    if (delante > 0 && delante < espacio + 0.55 && Math.abs(lado) < espacio) {
+      const giro = otra.grupo.rotation.y;
+      const acompana = otra.rapidez > 0.3 && Math.sin(giro) * rumbo.x + Math.cos(giro) * rumbo.z > 0.5;
+      if (acompana) {
+        ritmo = Math.min(ritmo, THREE.MathUtils.clamp((delante - espacio) / 0.55, 0, 1));
+      } else {
+        const hacia = lado > 0.15 ? -1 : 1;
+        empuje.x -= rumbo.z * hacia * 0.8;
+        empuje.z += rumbo.x * hacia * 0.8;
+        ritmo = Math.min(
+          ritmo,
+          0.5 * THREE.MathUtils.clamp((delante - espacio * 0.6) / (espacio * 0.4), 0, 1),
+        );
+      }
+    }
+    if (distancia < espacio)
+      empuje.addScaledVector(haciaOtra, (-1.5 * (espacio - distancia)) / (espacio * distancia));
+  }
+  if (empuje.lengthSq() > 1.44) empuje.setLength(1.2);
+  return ritmo;
+}
+
+function lateralDelTramo(posicion) {
+  return (
+    (posicion.z - inicioDelTramo.z) * sentidoDelTramo.x - (posicion.x - inicioDelTramo.x) * sentidoDelTramo.z
+  );
+}
+
+function apartar(posicion, dt, holgura) {
+  if (empuje.lengthSq() === 0) return;
+  const antes = lateralDelTramo(posicion);
+  posicion.addScaledVector(empuje, dt);
+  const despues = lateralDelTramo(posicion);
+  const exceso = Math.abs(despues) - Math.max(holgura - 0.6, 0.15, Math.abs(antes));
+  if (exceso <= 0) return;
+  const signo = Math.sign(despues);
+  posicion.x += sentidoDelTramo.z * signo * exceso;
+  posicion.z -= sentidoDelTramo.x * signo * exceso;
+}
+
+function avanzar(persona, jugador, bvh, dt, lista) {
   const { puntos, vuelta } = persona.ruta;
   const posicion = persona.grupo.position;
   let moverse = !persona.conversando;
@@ -288,10 +631,22 @@ function avanzar(persona, jugador, bvh, dt) {
     persona.espera -= dt;
     moverse = false;
   }
-  const destino = puntos[persona.sentido > 0 ? persona.tramo + 1 : persona.tramo];
-  direccion.subVectors(destino, posicion).setY(0);
+  const holgura = metaDelTramo(persona);
+  direccion.subVectors(meta, posicion).setY(0);
   const distancia = direccion.length();
-  if (moverse && distancia < 0.25) {
+  direccion.divideScalar(distancia || 1);
+  const libre = persona.libre > 0;
+  if (libre) {
+    persona.libre -= dt;
+    empuje.set(0, 0, 0);
+  }
+  const ritmo = moverse ? (libre ? 1 : abrirPaso(persona, lista, direccion)) : 0;
+  persona.atasco = moverse && ritmo < 0.15 ? persona.atasco + dt : 0;
+  if (persona.atasco > 2.5) {
+    persona.atasco = 0;
+    persona.libre = 1.5;
+  }
+  if (moverse && (distancia < 0.25 || (distancia < 2 && ritmo < 0.6))) {
     persona.tramo += persona.sentido;
     if (vuelta && persona.tramo >= puntos.length - 1) persona.tramo = 0;
     if (!vuelta && (persona.tramo >= puntos.length - 1 || persona.tramo < 0)) {
@@ -302,21 +657,21 @@ function avanzar(persona, jugador, bvh, dt) {
     moverse = false;
   }
   if (moverse) {
-    direccion.divideScalar(distancia || 1);
     hastaJugador.subVectors(jugador, posicion).setY(0);
     if (hastaJugador.length() < 1.4 && hastaJugador.normalize().dot(direccion) > 0.3) moverse = false;
   }
+  const rapidez = moverse ? persona.velocidad * ritmo : 0;
   if (moverse) {
-    const paso = Math.min(distancia, persona.velocidad * dt);
+    const paso = Math.min(distancia, rapidez * dt);
     posicion.addScaledVector(direccion, paso);
+    apartar(posicion, dt, holgura);
     if (persona.silla) rodarSilla(persona.silla, paso);
-    posicion.y = alturaDelSuelo(bvh, posicion.x, posicion.y, posicion.z);
+    posicion.y = alturaDelSuelo(bvh, posicion.x, posicion.y, posicion.z, direccion);
     persona.fase += (paso / ZANCADA) * Math.PI * 2;
     girarHacia(persona.grupo, Math.atan2(direccion.x, direccion.z), dt);
   }
-  const objetivo = moverse ? Math.min(1, persona.velocidad / ZANCADA) : 0;
-  persona.andar += (objetivo - persona.andar) * suavizar(6, dt);
-  persona.rapidez += ((moverse ? persona.velocidad : 0) - persona.rapidez) * suavizar(6, dt);
+  persona.andar += (Math.min(1, rapidez / ZANCADA) - persona.andar) * suavizar(6, dt);
+  persona.rapidez += (rapidez - persona.rapidez) * suavizar(6, dt);
 }
 
 function atender(persona, jugador, dt) {
@@ -341,6 +696,11 @@ function atender(persona, jugador, dt) {
   persona.hablar += (Number(persona.conversando) - persona.hablar) * suavizar(5, dt);
 }
 
+export function expresionDelSaludo(persona) {
+  if (persona.conversando || persona.temporizadorSaludo <= 0) return null;
+  return persona.temporizadorSaludo > SALUDO - 0.45 ? 'sorpresa' : 'sonrisa';
+}
+
 export function moverPersonas(lista, jugador, bvh, dt, reducirMovimiento, conversando) {
   for (const persona of lista) {
     persona.conversando = persona.id === conversando;
@@ -355,13 +715,14 @@ export function moverPersonas(lista, jugador, bvh, dt, reducirMovimiento, conver
       persona.hablar = Number(persona.conversando);
     } else {
       persona.tiempo += dt;
-      if (persona.tipo === 'camina' || persona.tipo === 'silla') avanzar(persona, jugador, bvh, dt);
+      if (persona.tipo === 'camina' || persona.tipo === 'silla') avanzar(persona, jugador, bvh, dt, lista);
       atender(persona, jugador, dt);
     }
     const sentada = persona.tipo === 'sentada' || persona.tipo === 'silla';
     if (persona.personaje && !visible) {
       persona.personaje.iniciado = false;
     } else if (persona.personaje) {
+      if (persona.piernas) doblarPiernas(persona, true);
       animarPersonaje(
         persona.personaje,
         {
@@ -374,12 +735,14 @@ export function moverPersonas(lista, jugador, bvh, dt, reducirMovimiento, conver
         },
         dt,
       );
+      if (persona.piernas) doblarPiernas(persona, false);
       if (distancia < CARA_VISIBLE || persona.conversando) {
         animarCara(
           persona.personaje,
           {
             hablando: persona.conversando,
-            alegria: persona.saludo > 0.5 ? 0.75 : 0.4,
+            alegria: 0.4,
+            expresion: expresionDelSaludo(persona),
             reducir: reducirMovimiento,
           },
           dt,
@@ -395,7 +758,7 @@ export function moverPersonas(lista, jugador, bvh, dt, reducirMovimiento, conver
         saludo: persona.saludo,
         hablar: persona.hablar,
         sentado: sentada ? 1 : 0,
-        asiento: persona.tipo === 'silla' ? ASIENTO_SILLA : ASIENTO_BANCA,
+        asiento: persona.asiento ?? (persona.tipo === 'silla' ? ASIENTO_SILLA : ASIENTO_BANCA),
         empujar: persona.tipo === 'silla' ? persona.andar : 0,
       });
     if (persona.obstaculo) {
