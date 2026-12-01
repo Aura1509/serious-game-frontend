@@ -7,16 +7,20 @@ export const hayVoz = () =>
   typeof globalThis.speechSynthesis !== 'undefined' &&
   typeof globalThis.SpeechSynthesisUtterance !== 'undefined';
 
+export function elegirVoz(voces) {
+  return (
+    PREFERIDAS.map((idioma) => voces.find((opcion) => opcion.lang.replace('_', '-') === idioma)).find(
+      Boolean,
+    ) ?? voces.find((opcion) => opcion.lang.startsWith('es'))
+  );
+}
+
 function hablar(texto, alTerminar) {
   if (!hayVoz()) return false;
   const sintesis = globalThis.speechSynthesis;
   sintesis.cancel();
   const frase = new globalThis.SpeechSynthesisUtterance(texto);
-  const voces = sintesis.getVoices();
-  const voz =
-    PREFERIDAS.map((idioma) => voces.find((opcion) => opcion.lang.replace('_', '-') === idioma)).find(
-      Boolean,
-    ) ?? voces.find((opcion) => opcion.lang.startsWith('es'));
+  const voz = elegirVoz(sintesis.getVoices());
   if (voz) frase.voice = voz;
   frase.lang = voz?.lang ?? 'es-CO';
   frase.rate = 1.05;
@@ -57,6 +61,7 @@ export function useAsistente({ voz }) {
       return;
     }
     setMensaje({ ...proximo, id, hablando: true });
+    proximo.alEmpezar?.();
     const callar = () =>
       setMensaje((previo) => (previo?.id === id ? { ...previo, hablando: false } : previo));
     const minimo = proximo.duracion ?? duracionDe(proximo.texto);

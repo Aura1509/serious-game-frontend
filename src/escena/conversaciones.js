@@ -4,7 +4,7 @@ export const PERSONAJES = [
   {
     nombre: 'Sofía',
     aspecto: {
-      modelo: 'mujer_casual',
+      modelo: 'amara',
       sexo: 'f',
       tintes: { pelo: '#6b3f22', arriba: '#4f9a5c', abajo: '#34465f', piel: '#e8b993', zapatos: '#e9e6df' },
       rasgos: { iris: '#6b4a2b', pestanas: true },
@@ -30,7 +30,7 @@ export const PERSONAJES = [
   {
     nombre: 'Mariana',
     aspecto: {
-      modelo: 'mujer_casual',
+      modelo: 'camila',
       sexo: 'f',
       tintes: { pelo: '#1f1612', arriba: '#7e57c2', abajo: '#3a3f4b', piel: '#e0ac84' },
       rasgos: { pestanas: true },
@@ -55,9 +55,61 @@ export const PERSONAJES = [
     ],
   },
   {
+    nombre: 'Daniel',
+    aspecto: {
+      modelo: 'kenji',
+      sexo: 'm',
+      tintes: { pelo: '#3a2a1e', arriba: '#d8893b', abajo: '#2b2f3a', piel: '#e3b48f' },
+      rasgos: { iris: '#3b2416' },
+    },
+    acento: '#c27a2c',
+    rol: 'estudiante de Ingeniería Eléctrica',
+    tipo: 'silla',
+    perfil: {
+      ...base,
+      altura: 1.74,
+      silueta: 'b',
+      piel: '#e3b48f',
+      pelo: { estilo: 'corto', color: '#3a2a1e' },
+      top: { color: '#d8893b', mangas: 'cortas' },
+      pantalon: { color: '#2b2f3a', largo: 'largo' },
+    },
+    lineas: [
+      'Hola, soy Daniel. Me muevo en silla de ruedas y las rampas del campus me sirven mucho.',
+      'En la web pasa igual: un sitio accesible es como una rampa, deja entrar a todo el mundo.',
+      'Cuando hagas la cartelera, revisa que los botones y los enlaces se puedan usar sin ratón, solo con el teclado.',
+    ],
+  },
+  {
+    nombre: 'Nicolás',
+    aspecto: {
+      modelo: 'diego',
+      sexo: 'm',
+      tintes: { pelo: '#1c1715', arriba: '#8a3b3b', abajo: '#2a2d34', piel: '#c68b60' },
+      rasgos: { iris: '#2a1a10' },
+    },
+    acento: '#8a3b3b',
+    rol: 'estudiante de Ingeniería de Sistemas',
+    tipo: 'audifono',
+    perfil: {
+      ...base,
+      altura: 1.76,
+      silueta: 'b',
+      piel: '#c68b60',
+      pelo: { estilo: 'corto', color: '#1c1715' },
+      top: { color: '#8a3b3b', mangas: 'cortas' },
+      pantalon: { color: '#2a2d34', largo: 'largo' },
+    },
+    lineas: [
+      'Hola, soy Nicolás. Uso audífonos, y con ruido me cuesta seguir las conversaciones.',
+      'Por eso los videos con subtítulos y las transcripciones me cambian la vida.',
+      'En la cartelera, que ninguna información dependa solo del sonido ni solo del color.',
+    ],
+  },
+  {
     nombre: 'Valentina',
     aspecto: {
-      modelo: 'mujer_vestido',
+      modelo: 'lucia',
       sexo: 'f',
       tintes: { pelo: '#3b2417', arriba: '#d9548a', piel: '#c98e62', zapatos: '#f0e6d8' },
       rasgos: { iris: '#3b2416', pestanas: true, rubor: 0.26 },
@@ -82,7 +134,7 @@ export const PERSONAJES = [
   {
     nombre: 'Andrés',
     aspecto: {
-      modelo: 'hombre_casual',
+      modelo: 'jamal',
       sexo: 'm',
       tintes: { pelo: '#1f1510', arriba: '#f2c230', abajo: '#2d3a52', piel: '#c48a5f' },
       rasgos: { iris: '#3b2416' },
@@ -107,7 +159,7 @@ export const PERSONAJES = [
   {
     nombre: 'Julián',
     aspecto: {
-      modelo: 'hombre_hoodie',
+      modelo: 'kenji',
       sexo: 'm',
       tintes: { pelo: '#17100c', arriba: '#3d6fb0', abajo: '#b39b72', piel: '#7a4b31', zapatos: '#2d2d35' },
       rasgos: { iris: '#2a1a10', barba: 'sombra' },
@@ -132,7 +184,7 @@ export const PERSONAJES = [
   {
     nombre: 'Daniela',
     aspecto: {
-      modelo: 'mujer_casual',
+      modelo: 'sofia',
       sexo: 'f',
       tintes: { pelo: '#18100c', arriba: '#f07a2a', abajo: '#40618f', piel: '#6f4630', zapatos: '#e9e6df' },
       rasgos: { iris: '#2a1a10', pestanas: true, labios: '#8c3a44' },
@@ -151,13 +203,13 @@ export const PERSONAJES = [
     },
     lineas: [
       'En las gradas de ladrillo de la plazoleta nos sentamos a estudiar entre clase y clase.',
-      'Si las animaciones te marean, abajo a la izquierda está el botón Pausar animaciones.',
+      'Si las animaciones te marean, en el menú de arriba a la derecha puedes pausarlas.',
     ],
   },
   {
     nombre: 'Camilo',
     aspecto: {
-      modelo: 'hombre_casual',
+      modelo: 'diego',
       sexo: 'm',
       tintes: { pelo: '#6b4a2e', arriba: '#4f9a4a', abajo: '#3e5d8c', piel: '#f0c7a6' },
       rasgos: { iris: '#5f7f60' },
@@ -185,7 +237,7 @@ export const SENTADOS = [
   {
     nombre: 'Tomás',
     aspecto: {
-      modelo: 'hombre_hoodie',
+      modelo: 'jamal',
       sexo: 'm',
       tintes: { pelo: '#3a2a1e', arriba: '#5b6b7a', abajo: '#3e5d8c', piel: '#e2b48f' },
       rasgos: { iris: '#5a3a22', barba: 'sombra' },
@@ -209,7 +261,7 @@ export const SENTADOS = [
   {
     nombre: 'Isabela',
     aspecto: {
-      modelo: 'mujer_vestido',
+      modelo: 'amara',
       sexo: 'f',
       tintes: { pelo: '#24160f', arriba: '#e04d9b', piel: '#b9825a' },
       rasgos: { iris: '#3b2416', pestanas: true },
@@ -228,6 +280,32 @@ export const SENTADOS = [
     lineas: [
       '¡Hola! Estoy esperando a mi grupo para trabajar en la cartelera de la Facultad.',
       'Con la tecla H abres la ayuda, y ahí puedes activar Correr siempre o los gráficos ligeros.',
+    ],
+  },
+  {
+    nombre: 'Manuela',
+    aspecto: {
+      modelo: 'sofia',
+      sexo: 'f',
+      tintes: { pelo: '#4a2a1a', arriba: '#2f6f73', abajo: '#3a3f4b', piel: '#e7bb98' },
+      rasgos: { iris: '#3d6b4f', pestanas: true },
+    },
+    acento: '#2f6f73',
+    rol: 'estudiante de Ingeniería de Sistemas',
+    tipo: 'muletas',
+    perfil: {
+      ...base,
+      altura: 1.63,
+      silueta: 'a',
+      piel: '#e7bb98',
+      pelo: { estilo: 'largo', color: '#4a2a1a' },
+      top: { color: '#2f6f73', mangas: 'largas' },
+      pantalon: { color: '#3a3f4b', largo: 'largo' },
+    },
+    lineas: [
+      'Hola, soy Manuela. Ando con muletas por una lesión, así que agradezco cada banca del campus.',
+      'Si pones texto alternativo a las imágenes, quien no puede verlas igual sabe qué muestran.',
+      'Un lector de pantalla recorre tu página por regiones: header, nav, main y footer. Úsalas bien.',
     ],
   },
 ];
@@ -261,7 +339,7 @@ export const PROFESORES = [
     'profesora de Proyecto Integrador I',
     'plaza',
     {
-      modelo: 'mujer_blusa_larga',
+      modelo: 'sofia',
       sexo: 'f',
       tintes: { pelo: '#2a1a12', arriba: '#3b4560', abajo: '#2b2f3a', piel: '#d9a07a', zapatos: '#2a2420' },
       rasgos: { iris: '#3b2416', pestanas: true },
@@ -279,7 +357,7 @@ export const PROFESORES = [
     'profesor de Proyecto Integrador I',
     'plaza',
     {
-      modelo: 'hombre_traje',
+      modelo: 'kenji',
       sexo: 'm',
       tintes: { pelo: '#2a1d14', arriba: '#3a3f4a', abajo: '#24262c', piel: '#d9a07a' },
       rasgos: { iris: '#3b2416' },
@@ -297,7 +375,7 @@ export const PROFESORES = [
     'profesor de Desarrollo de Software I',
     'HTML',
     {
-      modelo: 'hombre_barba',
+      modelo: 'andres',
       sexo: 'm',
       tintes: {
         pelo: '#7a756f',
@@ -320,7 +398,7 @@ export const PROFESORES = [
     'profesora de Desarrollo de Software I',
     'HTML',
     {
-      modelo: 'mujer_traje_largo',
+      modelo: 'lucia',
       sexo: 'f',
       tintes: { pelo: '#2a1a12', arriba: '#3f6b5a', abajo: '#2b2f3a', piel: '#e8b993' },
       rasgos: { iris: '#5a3a22', pestanas: true },
@@ -337,7 +415,7 @@ export const PROFESORES = [
     'profesora de Desarrollo de Software I',
     'CSS',
     {
-      modelo: 'mujer_blusa_larga',
+      modelo: 'lucia',
       sexo: 'f',
       tintes: { pelo: '#1d1512', arriba: '#f4e3ea', abajo: '#2b2f3a', piel: '#e0ac84' },
       rasgos: { iris: '#3b2416', pestanas: true, labios: '#c0566a', rubor: 0.26 },
@@ -354,7 +432,7 @@ export const PROFESORES = [
     'profesor de Desarrollo de Software II',
     'JS',
     {
-      modelo: 'hombre_traje',
+      modelo: 'diego',
       sexo: 'm',
       tintes: { pelo: '#2a2018', arriba: '#3b4b5e', abajo: '#2a2d34', piel: '#a86f4a' },
       rasgos: { iris: '#2a1a10' },
@@ -372,7 +450,7 @@ export const PROFESORES = [
     'profesora de Desarrollo de Software II',
     'GENAI',
     {
-      modelo: 'mujer_traje',
+      modelo: 'camila',
       sexo: 'f',
       tintes: { pelo: '#2a1a12', arriba: '#6b4f8a', abajo: '#2b2f3a', piel: '#c98e62' },
       rasgos: { iris: '#3b2416', pestanas: true },
@@ -401,7 +479,7 @@ export const ENTRADA = [
     'Ana',
     'sentada',
     {
-      modelo: 'mujer_casual',
+      modelo: 'camila',
       sexo: 'f',
       tintes: { pelo: '#c99a4a', arriba: '#f29db2', abajo: '#34465f', piel: '#f1c9a5', zapatos: '#e9e6df' },
       rasgos: { iris: '#4f6f8a', pestanas: true },
@@ -417,7 +495,7 @@ export const ENTRADA = [
     'Mateo',
     'fijo',
     {
-      modelo: 'hombre_casual',
+      modelo: 'jamal',
       sexo: 'm',
       tintes: { pelo: '#5a3a24', arriba: '#2f9e8f', abajo: '#2d2d35', piel: '#c48a5f' },
       rasgos: { iris: '#3b2416' },
@@ -432,7 +510,7 @@ export const ENTRADA = [
     'Luisa',
     'sentada',
     {
-      modelo: 'mujer_vestido',
+      modelo: 'sofia',
       sexo: 'f',
       tintes: { pelo: '#2b1b14', arriba: '#3e7cb1', piel: '#a86f4a' },
       rasgos: { iris: '#2a1a10', pestanas: true },
@@ -451,9 +529,9 @@ export const ESTUDIO = [
   sentado(
     'Sara',
     {
-      modelo: 'mujer_casual',
+      modelo: 'amara',
       sexo: 'f',
-      tintes: { pelo: '#3b2417', arriba: '#e8743b', abajo: '#34465f', piel: '#d9a07a', zapatos: '#e9e6df' },
+      tintes: { pelo: '#3b2417', arriba: '#2bb5a8', abajo: '#34465f', piel: '#d9a07a', zapatos: '#e9e6df' },
       rasgos: { iris: '#5a3a22', pestanas: true },
     },
     '#c25a24',
@@ -465,7 +543,7 @@ export const ESTUDIO = [
   sentado(
     'Juan Pablo',
     {
-      modelo: 'hombre_hoodie',
+      modelo: 'kenji',
       sexo: 'm',
       tintes: { pelo: '#1f1510', arriba: '#2b3a67', abajo: '#5b6b7a', piel: '#c48a5f' },
       rasgos: { iris: '#3b2416' },
@@ -479,7 +557,7 @@ export const ESTUDIO = [
   sentado(
     'Valeria',
     {
-      modelo: 'mujer_vestido',
+      modelo: 'lucia',
       sexo: 'f',
       tintes: { pelo: '#6b3f22', arriba: '#2bb5a8', piel: '#f0c7a6', zapatos: '#f0e6d8' },
       rasgos: { iris: '#5f7f60', pestanas: true },
@@ -493,7 +571,7 @@ export const ESTUDIO = [
   sentado(
     'Santiago',
     {
-      modelo: 'hombre_casual',
+      modelo: 'diego',
       sexo: 'm',
       tintes: { pelo: '#3a2a1e', arriba: '#e2b41c', abajo: '#2d3a52', piel: '#a86f4a' },
       rasgos: { iris: '#2a1a10' },
@@ -507,7 +585,7 @@ export const ESTUDIO = [
   sentado(
     'Natalia',
     {
-      modelo: 'mujer_blusa_larga',
+      modelo: 'camila',
       sexo: 'f',
       tintes: { pelo: '#18100c', arriba: '#7a3b4f', abajo: '#2b2f3a', piel: '#6f4630' },
       rasgos: { iris: '#2a1a10', pestanas: true, labios: '#8c3a44' },
@@ -521,7 +599,7 @@ export const ESTUDIO = [
   sentado(
     'Esteban',
     {
-      modelo: 'hombre_hoodie',
+      modelo: 'jamal',
       sexo: 'm',
       tintes: { pelo: '#5a3a24', arriba: '#c0392b', abajo: '#3e5d8c', piel: '#e1ad87' },
       rasgos: { iris: '#5a3a22', barba: 'sombra' },
@@ -536,7 +614,7 @@ export const ESTUDIO = [
     'Camila',
     'fija',
     {
-      modelo: 'mujer_casual',
+      modelo: 'sofia',
       sexo: 'f',
       tintes: { pelo: '#2b1b14', arriba: '#f29db2', abajo: '#2b2f3a', piel: '#c98e62', zapatos: '#e9e6df' },
       rasgos: { iris: '#3b2416', pestanas: true },
@@ -549,15 +627,118 @@ export const ESTUDIO = [
   ),
 ];
 
-export const JUGADORA = {
-  modelo: 'jugadora',
-  sexo: 'f',
-  altura: 1.64,
-  tintes: { pelo: '#2b1a12', arriba: '#d23b3b', abajo: '#34465f', piel: '#e0ac84', zapatos: '#e9e6df' },
-  rasgos: { iris: '#5a3a22', pestanas: true, rubor: 0.24 },
-};
+export const JUGADORA = { modelo: 'valentina', sexo: 'f', altura: 1.64, tintes: {} };
 
-export const TODOS = [...PERSONAJES, ...SENTADOS, ...PROFESORES, ...ENTRADA, ...ESTUDIO];
+export const JUGADOR = { modelo: 'mateo', sexo: 'm', altura: 1.75, tintes: {} };
+
+const enGrada = (nombre, rol, lleva, aspecto, acento, lineas) => ({
+  ...estudiante(nombre, 'sentada', aspecto, acento, lineas),
+  rol,
+  lleva,
+});
+
+export const GRADAS = [
+  enGrada(
+    'Juliana',
+    'estudiante de Ingeniería de Sistemas',
+    'portatil',
+    {
+      modelo: 'amara',
+      sexo: 'f',
+      tintes: { pelo: '#8b5a2b', arriba: '#f28f3b', abajo: '#2d2d35', piel: '#e3b48f', zapatos: '#e9e6df' },
+      rasgos: { iris: '#5a3a22', pestanas: true },
+    },
+    '#e07a2a',
+    [
+      'Estoy terminando una tarea en el portátil. Desde estas gradas se ve toda la plazoleta.',
+      '¿Ya viste los murales de atrás? El del medio resume la web en tres palabras: estructura, presentación y comportamiento.',
+      'Si quieres practicar eso, el edificio HTML queda cruzando la plazoleta.',
+    ],
+  ),
+  enGrada(
+    'Sebastián',
+    'estudiante de Ingeniería Mecánica',
+    'sandwich',
+    {
+      modelo: 'jamal',
+      sexo: 'm',
+      tintes: { pelo: '#141414', arriba: '#3b7dd8', abajo: '#34465f', piel: '#c48a5f' },
+      rasgos: { iris: '#3b2416', barba: 'sombra' },
+    },
+    '#3b7dd8',
+    [
+      'Entre clase y clase me como un sándwich aquí. Es el mejor lugar del campus para descansar.',
+      'Si todavía no has ido al edificio HTML, anímate: el reto H1 es más fácil de lo que parece.',
+    ],
+  ),
+  enGrada(
+    'Catalina',
+    'estudiante de Ingeniería de Sistemas',
+    'cuaderno',
+    {
+      modelo: 'lucia',
+      sexo: 'f',
+      tintes: { pelo: '#c47a2c', arriba: '#e8743b', abajo: '#3e5d8c', piel: '#f0c7a6', zapatos: '#f0e6d8' },
+      rasgos: { iris: '#5f7f60', pestanas: true, rubor: 0.2 },
+    },
+    '#d9652b',
+    [
+      'Estoy repasando mis apuntes de HTML antes de ir al reto.',
+      'En el cuaderno dibujo la página antes de escribir el código: header arriba, luego nav, main y footer.',
+    ],
+  ),
+  enGrada(
+    'Felipe',
+    'estudiante de Ingeniería Topográfica',
+    'jugo',
+    {
+      modelo: 'kenji',
+      sexo: 'm',
+      tintes: { pelo: '#4a3626', arriba: '#2a9d8f', abajo: '#2b2f3a', piel: '#a86f4a' },
+      rasgos: { iris: '#2a1a10' },
+    },
+    '#2a9d8f',
+    [
+      'Un juguito y un rato de sol antes de volver a clase.',
+      'El mural del fondo dice que la web es para todas las personas. Por eso en los retos cuenta tanto la accesibilidad.',
+      'Si te trabas, pídele un consejo al robot con la tecla R.',
+    ],
+  ),
+  enGrada(
+    'Gabriela',
+    'estudiante de Estadística',
+    'cafe',
+    {
+      modelo: 'sofia',
+      sexo: 'f',
+      tintes: { pelo: '#5c3a21', arriba: '#8e44ad', abajo: '#2d2d35', piel: '#d9a07a', zapatos: '#e9e6df' },
+      rasgos: { iris: '#3b2416', pestanas: true, labios: '#a8484f' },
+    },
+    '#8e44ad',
+    [
+      'Con un café se estudia mejor. Estoy leyendo sobre CSS para el siguiente edificio.',
+      'Mira el mural rojo: es el de la Facultad de Ingeniería. Nos gusta sentarnos aquí a verlo.',
+    ],
+  ),
+  enGrada(
+    'Samuel',
+    'estudiante de Ingeniería de Materiales',
+    null,
+    {
+      modelo: 'diego',
+      sexo: 'm',
+      tintes: { pelo: '#2d2320', arriba: '#5b8c3a', abajo: '#b39b72', piel: '#6f4630' },
+      rasgos: { iris: '#2a1a10' },
+    },
+    '#5b8c3a',
+    [
+      'Yo solo vine a descansar un rato en las gradas. Es mi lugar favorito del campus.',
+      'Cuando quieras empezar, el edificio HTML queda cruzando la plazoleta. Allá te esperan los retos.',
+    ],
+  ),
+];
+
+export const TODOS = [...PERSONAJES, ...SENTADOS, ...PROFESORES, ...ENTRADA, ...ESTUDIO, ...GRADAS];
 
 export function datosDePersona(nombreInteraccion) {
   const coincidencia = /^PERSONA_(\d+)$/.exec(nombreInteraccion ?? '');

@@ -14,7 +14,7 @@
 | Nombre                                            | Uso en el juego                                                          |
 | ------------------------------------------------- | ------------------------------------------------------------------------ |
 | `COL_`                                            | Colisiones: se ocultan y forman el colisionador del jugador.             |
-| `WALK_`                                           | Superficies caminables: se ocultan y también forman el colisionador.     |
+| `WALK_`                                           | Superficies caminables: se ocultan y también forman el colisionador. Además, toda malla visible y opaca del campus (muros, mobiliario, bordes) colisiona con el jugador y las personas, aunque no tenga pieza `COL_`. |
 | `SPAWN_Jugador`                                   | Punto donde empieza el jugador.                                          |
 | `INT_`                                            | Puntos de interacción: puertas, aulas, retos finales, atril y guía.      |
 | `EDIFICIO_`                                       | Centro de cada edificio, para anunciar dónde está el jugador.            |

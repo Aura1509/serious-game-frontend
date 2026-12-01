@@ -18,6 +18,32 @@ export function guardarPreferencia(nombre, valor, almacen = globalThis.localStor
   }
 }
 
+export function leerTexto(nombre, almacen = globalThis.localStorage, predeterminado = '') {
+  try {
+    return almacen?.getItem(PREFIJO + nombre) ?? predeterminado;
+  } catch {
+    return predeterminado;
+  }
+}
+
+export function guardarTexto(nombre, valor, almacen = globalThis.localStorage) {
+  try {
+    almacen?.setItem(PREFIJO + nombre, valor);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export const guardarOpcion = (nombre, valor, almacen) =>
+  typeof valor === 'boolean'
+    ? guardarPreferencia(nombre, valor, almacen)
+    : guardarTexto(nombre, valor, almacen);
+
+export const leerAvatar = (almacen) => leerTexto('avatar', almacen);
+
+export const guardarAvatar = (valor, almacen) => guardarTexto('avatar', valor, almacen);
+
 export const leerPausaAnimaciones = (almacen) => leerPreferencia('pausar-animaciones', almacen);
 
 export const guardarPausaAnimaciones = (valor, almacen) =>

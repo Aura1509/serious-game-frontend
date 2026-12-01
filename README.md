@@ -7,7 +7,7 @@ Directores: Paola Johanna Rodríguez Carrillo, Javier Mauricio Reyes Vera y Fabi
 
 - **Prototipo publicado:** https://aura1509.github.io/serious-game-frontend/
 - **Estado:** en desarrollo (objetivo específico 2)
-- **Tecnologías:** React 19, React Three Fiber 9 con drei 10 y postprocessing, three.js 0.187 sobre WebGL y Vite 6 (decisiones 0004, 0005 y 0006)
+- **Tecnologías:** React 19, React Three Fiber 9 con drei 10 y postprocessing, three.js 0.187 sobre WebGL y Vite 6 (decisiones 0004, 0005 y 0008)
 
 ## Requisitos
 

@@ -1,0 +1,82 @@
+{
+  "id": "H3",
+  "edificio": "html",
+  "lugar": "Edificio HTML · Piso 2 · Aula 2",
+  "titulo": "El menú roto",
+  "contenido": "Enlaces",
+  "ra": "RA-F1",
+  "complemento": true,
+  "editable": "html",
+  "base": {
+    "html": "<header>\n  <h1>Cartelera de la Facultad de Ingeniería</h1>\n</header>\n<nav>\n  <a>Noticias</a>\n  <a href=\"agenda\">Agenda</a>\n  <a href=\"#contacto\">Contacto</a>\n</nav>\n<main>\n  <article class=\"noticia\" id=\"noticia\">\n    <h2>Abren inscripciones a monitorías</h2>\n    <p>Las monitorías de desarrollo web empiezan el lunes en la sala de cómputo 2. Los cupos son limitados.</p>\n  </article>\n  <section class=\"agenda\" id=\"agenda\">\n    <h2>Agenda de la semana</h2>\n    <ul>\n      <li>Martes: charla sobre accesibilidad web</li>\n      <li>Miércoles: taller de JavaScript</li>\n      <li>Viernes: feria de proyectos integradores</li>\n    </ul>\n  </section>\n</main>\n<footer>\n  <h2>Contacto</h2>\n  <p>Oficina 101, edificio de Ingeniería. Atendemos de lunes a viernes.</p>\n</footer>",
+    "css": "body {\n  font-family: system-ui, sans-serif;\n  color: #1b1f24;\n}\nnav a {\n  margin-right: 14px;\n  color: #1a4fd6;\n}\n:target {\n  outline: 3px solid #f2a900;\n  background: #fff6d6;\n}",
+    "js": ""
+  },
+  "partes": [
+    {
+      "teoria": "Un enlace se escribe con la etiqueta a, y su atributo href dice a dónde lleva. Sin href, el enlace no funciona: es un letrero sin dirección, y el robot se queda preguntando «¿A dónde voy?». Si el href es la ruta a otro archivo y está mal escrita, el navegador avisa que no encontró el destino. Para ir a una parte de esta misma página se usa un ancla: el href empieza con # y sigue con el id del destino, como #contacto, y en la página debe existir un elemento con id=\"contacto\".",
+      "consigna": "El menú de la cartelera tiene tres enlaces dañados: a Noticias le falta el href, Agenda tiene la ruta mal escrita y Contacto apunta a #contacto, pero ningún elemento tiene ese id. Completa el href que falta, corrige la ruta y asigna id=\"contacto\" al footer, que es donde están los datos de contacto. Pulsa Ejecutar y prueba cada enlace en el tablero: la parte a la que llega se resalta.",
+      "criterios": [
+        {
+          "tipo": "cantidad",
+          "selector": "nav a",
+          "valor": 3,
+          "grupo": "menu",
+          "mensaje": "El menú debe conservar sus tres enlaces: Noticias, Agenda y Contacto."
+        },
+        {
+          "tipo": "ancla",
+          "selector": "nav a",
+          "rotulo": "Noticias",
+          "internos": true,
+          "contiene": "monitorías",
+          "grupo": "noticias",
+          "mensaje": "El menú necesita el enlace «Noticias», que lleva a la noticia de las monitorías.",
+          "mensajeSinHref": "El enlace «{texto}» no tiene href, así que no lleva a ninguna parte. ¿A dónde voy? Escribe href=\"#noticia\" para que lleve a la noticia.",
+          "mensajeRuta": "El enlace «{texto}» apunta a {href}, una ruta a otro archivo que no existe: destino no encontrado. La noticia está en esta misma página: usa href=\"#noticia\".",
+          "mensajeSinDestino": "El enlace «{texto}» apunta a {href}, pero nada en la página tiene ese id: destino no encontrado. La noticia tiene id=\"noticia\".",
+          "mensajeOtroDestino": "El enlace «{texto}» llega a {href}, pero esa no es la noticia. Apunta al artículo con id=\"noticia\"."
+        },
+        {
+          "tipo": "ancla",
+          "selector": "nav a",
+          "rotulo": "Agenda",
+          "internos": true,
+          "contiene": "Agenda de la semana",
+          "grupo": "agenda",
+          "mensaje": "El menú necesita el enlace «Agenda», que lleva a la agenda de la semana.",
+          "mensajeSinHref": "El enlace «{texto}» se quedó sin href y no lleva a ninguna parte. ¿A dónde voy? Escribe href=\"#agenda\".",
+          "mensajeRuta": "El enlace «{texto}» apunta a {href}, una ruta a otro archivo que no existe: destino no encontrado. La agenda está en esta misma página: el href empieza con # y sigue con el id de la sección, #agenda.",
+          "mensajeSinDestino": "El enlace «{texto}» apunta a {href}, pero ninguna sección tiene ese id: destino no encontrado. La sección de la agenda tiene id=\"agenda\"; revisa cómo lo escribiste.",
+          "mensajeOtroDestino": "El enlace «{texto}» llega a {href}, pero esa no es la agenda. Apunta a la sección con id=\"agenda\"."
+        },
+        {
+          "tipo": "ancla",
+          "selector": "nav a",
+          "rotulo": "Contacto",
+          "internos": true,
+          "contiene": "Oficina 101",
+          "grupo": "contacto",
+          "mensaje": "El menú necesita el enlace «Contacto», que lleva a los datos de contacto.",
+          "mensajeSinHref": "El enlace «{texto}» se quedó sin href y no lleva a ninguna parte. ¿A dónde voy? Vuelve a escribir href=\"#contacto\".",
+          "mensajeRuta": "El enlace «{texto}» apunta a {href}, una ruta a otro archivo que no existe: destino no encontrado. El contacto está en esta misma página: usa href=\"#contacto\".",
+          "mensajeSinDestino": "El enlace «{texto}» apunta a {href}, pero ningún elemento tiene ese id: el ancla no tiene destino. Pon id=\"contacto\" en el footer, donde están los datos de contacto.",
+          "mensajeOtroDestino": "Ya hay un elemento con id=\"contacto\", pero no es el que tiene los datos de contacto. El id va en el footer, donde está la oficina 101."
+        }
+      ],
+      "ejemplo": {
+        "antes": "<a>Biblioteca</a>",
+        "despues": "<a href=\"#biblioteca\">Biblioteca</a>\n<section id=\"biblioteca\">…</section>"
+      },
+      "pistas": [
+        "Compara cada enlace del menú con los id de la página: la noticia tiene id=\"noticia\" y la agenda id=\"agenda\". El footer todavía no tiene id.",
+        "Un ancla a una parte de esta página empieza con #: href=\"#agenda\". Y para que #contacto tenga destino, algún elemento debe llevar id=\"contacto\".",
+        "Deja el menú así: <a href=\"#noticia\">Noticias</a>, <a href=\"#agenda\">Agenda</a> y <a href=\"#contacto\">Contacto</a>, y cambia <footer> por <footer id=\"contacto\">."
+      ],
+      "exito": "¡Los tres enlaces ya llevan a alguna parte! Cada href apunta a una sección que existe: pruébalos en el tablero y mira cómo se resalta el destino."
+    }
+  ],
+  "solucion": {
+    "html": "<header>\n  <h1>Cartelera de la Facultad de Ingeniería</h1>\n</header>\n<nav>\n  <a href=\"#noticia\">Noticias</a>\n  <a href=\"#agenda\">Agenda</a>\n  <a href=\"#contacto\">Contacto</a>\n</nav>\n<main>\n  <article class=\"noticia\" id=\"noticia\">\n    <h2>Abren inscripciones a monitorías</h2>\n    <p>Las monitorías de desarrollo web empiezan el lunes en la sala de cómputo 2. Los cupos son limitados.</p>\n  </article>\n  <section class=\"agenda\" id=\"agenda\">\n    <h2>Agenda de la semana</h2>\n    <ul>\n      <li>Martes: charla sobre accesibilidad web</li>\n      <li>Miércoles: taller de JavaScript</li>\n      <li>Viernes: feria de proyectos integradores</li>\n    </ul>\n  </section>\n</main>\n<footer id=\"contacto\">\n  <h2>Contacto</h2>\n  <p>Oficina 101, edificio de Ingeniería. Atendemos de lunes a viernes.</p>\n</footer>"
+  }
+}

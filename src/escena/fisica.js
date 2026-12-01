@@ -12,10 +12,18 @@ const FRENADO = 11;
 const CONTROL_EN_EL_AIRE = 0.2;
 const GRAVEDAD = -25;
 const SALTO = 6.4;
-export const LIMITE = 140;
+export const LIMITE = 73;
+export const CENTRO_DEL_LIMITE = { x: 0, z: -8 };
 const MARGEN_SALTO = 0.12;
 const SUBPASOS = 5;
 const ESCALON = 0.45;
+const PISABLE = 0.7;
+const AGARRE = 0.3;
+const PEGADO = 0.002;
+const VUELTA_DE_PRESENTACION = 2.4;
+const LEVANTARSE = 0.8;
+const LEVANTARSE_DE_SILLA = 0.75;
+const SALUDO_DE_PRESENTACION = 2.2;
 const TECLAS = {
   adelante: ['KeyW', 'ArrowUp'],
   atras: ['KeyS', 'ArrowDown'],
@@ -38,7 +46,10 @@ const lado = new THREE.Vector3();
 const direccion = new THREE.Vector3();
 const deseada = new THREE.Vector3();
 const inicio = new THREE.Vector3();
+const paso = new THREE.Vector3();
+const frente = new THREE.Vector3();
 const rayo = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+const rayoFrente = new THREE.Ray();
 
 const pulsada = (teclas, accion) => TECLAS[accion].some((tecla) => teclas.has(tecla));
 const suavizar = (ritmo, dt) => 1 - Math.exp(-ritmo * dt);
@@ -65,12 +76,68 @@ export function crearEstadoJugador() {
     cercano: null,
     zona: null,
     enElBorde: false,
+    suelo: new THREE.Vector3(0, 1, 0),
+    agarre: 0,
   };
+}
+
+export function presentarAvatar(avatar, estado, enVitrina, dt, reducirMovimiento) {
+  if (estado.saludo > 0) estado.saludo -= dt;
+  const personaje = avatar.userData.personaje;
+  if (!personaje) return;
+  const manual = enVitrina ? (avatar.userData.giroManual ?? 0) : 0;
+  if (!enVitrina || !(estado.vuelta >= 0)) {
+    personaje.grupo.rotation.y = manual;
+    return;
+  }
+  estado.vuelta += dt;
+  const t = Math.min(1, estado.vuelta / VUELTA_DE_PRESENTACION);
+  personaje.grupo.rotation.y = manual + (reducirMovimiento ? 0 : t * t * (3 - 2 * t) * Math.PI * 2);
+  if (t < 1) return;
+  personaje.grupo.rotation.y = manual;
+  estado.vuelta = -1;
+  estado.saludo = reducirMovimiento ? 0 : SALUDO_DE_PRESENTACION;
+}
+
+export function reiniciarGiroManual(avatar) {
+  avatar.userData.giroManual = 0;
 }
 
 export function colocarEnInicio(campus) {
   campus.avatar.position.copy(campus.puntos.SPAWN_Jugador ?? new THREE.Vector3());
   campus.avatar.rotation.set(0, Math.PI, 0);
+}
+
+export function quiereMoverse(teclas) {
+  return (
+    Boolean(teclas) && ['adelante', 'atras', 'izquierda', 'derecha'].some((accion) => pulsada(teclas, accion))
+  );
+}
+
+export function sentarJugador(campus, estado, asiento) {
+  const { avatar } = campus;
+  rayo.origin.set(asiento.x, avatar.position.y + 1.2, asiento.z);
+  rayo.direction.set(0, -1, 0);
+  const suelo = campus.colisionador.geometry.boundsTree.raycastFirst(rayo, THREE.DoubleSide, 0, 3);
+  avatar.position.set(asiento.x, suelo ? suelo.point.y : avatar.position.y, asiento.z);
+  avatar.rotation.y = asiento.giro;
+  estado.velocidad.set(0, 0, 0);
+  estado.caida = 0;
+  estado.rapidez = 0;
+  estado.desfase = 0;
+  estado.sentado = asiento;
+}
+
+export function levantarJugador(campus, estado) {
+  const asiento = estado.sentado;
+  if (!asiento) return;
+  const paso = asiento.clase === 'silla' ? -LEVANTARSE_DE_SILLA : LEVANTARSE;
+  campus.avatar.position.x += Math.sin(asiento.giro) * paso;
+  campus.avatar.position.z += Math.cos(asiento.giro) * paso;
+  estado.velocidad.set(0, 0, 0);
+  estado.caida = 0;
+  estado.enSuelo = true;
+  estado.sentado = null;
 }
 
 export function direccionDeMovimiento(teclas, camara, salida) {
@@ -110,10 +177,48 @@ function resolverColision(posicion, estado, bvh, dt) {
   const desplazamiento = Math.max(0, correccion.length() - 1e-5);
   correccion.normalize();
   posicion.addScaledVector(correccion, desplazamiento);
+  if (estado.enSuelo && correccion.y > PISABLE) estado.suelo.copy(correccion);
   return desplazamiento;
 }
 
+function pasoSobreElSuelo(estado, dt) {
+  paso.copy(estado.velocidad).multiplyScalar(dt);
+  const normal = estado.suelo;
+  if (!estado.enSuelo || normal.y >= 0.999) return paso;
+  const horizontal = Math.hypot(paso.x, paso.z);
+  paso.addScaledVector(normal, -paso.dot(normal));
+  const sobrePlano = Math.hypot(paso.x, paso.z);
+  if (sobrePlano > 1e-6) paso.multiplyScalar(horizontal / sobrePlano);
+  return paso;
+}
+
+function subirEscalon(posicion, estado, bvh) {
+  const rapidez = Math.hypot(estado.velocidad.x, estado.velocidad.z);
+  if (!estado.enSuelo || estado.agarre > 0 || rapidez < 0.2) return 0;
+  frente.set(estado.velocidad.x / rapidez, 0, estado.velocidad.z / rapidez);
+  rayoFrente.direction.copy(frente);
+  rayoFrente.origin.set(posicion.x, posicion.y + 0.1, posicion.z);
+  const contrahuella = bvh.raycastFirst(rayoFrente, THREE.DoubleSide, 0, RADIO + 0.12);
+  if (!contrahuella || contrahuella.face.normal.y > PISABLE) return 0;
+  rayoFrente.origin.y = posicion.y + ESCALON + 0.05;
+  if (bvh.raycastFirst(rayoFrente, THREE.DoubleSide, 0, RADIO + 0.25)) return 0;
+  rayo.origin.copy(contrahuella.point).addScaledVector(frente, 0.25);
+  rayo.origin.y = posicion.y + ESCALON + 0.05;
+  const huella = bvh.raycastFirst(rayo, THREE.DoubleSide, 0, ESCALON + 0.05);
+  if (!huella || huella.face.normal.y < PISABLE) return 0;
+  const subida = huella.point.y - posicion.y;
+  if (subida < 0.03 || subida > ESCALON + 0.02) return 0;
+  posicion.y += subida + 1e-3;
+  estado.agarre = AGARRE;
+  estado.caida = 0;
+  return subida;
+}
+
 function chocarEnElAire(estado) {
+  if (correccion.y > PISABLE) {
+    estado.caida = Math.max(estado.caida, 0);
+    return;
+  }
   total.set(estado.velocidad.x, estado.caida, estado.velocidad.z);
   const contra = total.dot(correccion);
   if (contra >= 0) return;
@@ -148,11 +253,28 @@ function esquivar(posicion, obstaculos) {
   }
 }
 
+export function apartarDeCajas(posicion, cajas) {
+  for (const caja of cajas) {
+    if (posicion.y > caja.max.y || posicion.y + ALTURA < caja.min.y) continue;
+    const empujes = [
+      [posicion.x - caja.min.x + RADIO, 'x', -1],
+      [caja.max.x + RADIO - posicion.x, 'x', 1],
+      [posicion.z - caja.min.z + RADIO, 'z', -1],
+      [caja.max.z + RADIO - posicion.z, 'z', 1],
+    ];
+    if (empujes.some(([fondo]) => fondo <= 0)) continue;
+    const [fondo, eje, sentido] = empujes.reduce((menor, opcion) => (opcion[0] < menor[0] ? opcion : menor));
+    posicion[eje] += fondo * sentido;
+  }
+}
+
 export function moverJugador(campus, estado, teclas, camara, dtTotal, opciones = {}) {
-  const { correr = false, obstaculos = [], saltar = true } = opciones;
+  const { correr = false, obstaculos = [], saltar = true, cerradas = [] } = opciones;
   if (dtTotal <= 0) return;
+  estado.suelo ??= new THREE.Vector3(0, 1, 0);
+  estado.agarre ??= 0;
   const { avatar, colisionador } = campus;
-  const bvh = colisionador.geometry.boundsTree;
+  const bvh = campus.bvhJugador ?? colisionador.geometry.boundsTree;
   direccionDeMovimiento(teclas, camara, direccion);
   estado.corriendo = correr !== Boolean(teclas && pulsada(teclas, 'correr'));
   deseada.copy(direccion).multiplyScalar(estado.corriendo ? CORRER : CAMINAR);
@@ -177,22 +299,36 @@ export function moverJugador(campus, estado, teclas, camara, dtTotal, opciones =
   for (let i = 0; i < SUBPASOS; i++) {
     const enElAire = !estado.enSuelo;
     if (enElAire) estado.caida += dt * GRAVEDAD;
-    avatar.position.addScaledVector(estado.velocidad, dt);
+    avatar.position.add(pasoSobreElSuelo(estado, dt));
     avatar.position.y += estado.caida * dt;
+    const subida = enElAire ? 0 : subirEscalon(avatar.position, estado, bvh);
+    if (subida) estado.desfase -= subida;
+    else if (!enElAire && estado.agarre <= 0) avatar.position.y -= PEGADO;
     const empuje = resolverColision(avatar.position, estado, bvh, dt);
+    if (estado.agarre > 0) {
+      estado.agarre = Math.max(0, estado.agarre - dt);
+      if (!estado.enSuelo && estado.caida <= 0) {
+        estado.enSuelo = true;
+        estado.caida = 0;
+      }
+    }
     if (estado.enSuelo) {
       if (enElAire) estado.impacto = Math.min(estado.impacto, estado.caida);
       estado.caida = 0;
     } else if (empuje > 0) chocarEnElAire(estado);
   }
   esquivar(avatar.position, obstaculos);
-  const radio = Math.hypot(avatar.position.x, avatar.position.z);
+  apartarDeCajas(avatar.position, cerradas);
+  const dx = avatar.position.x - CENTRO_DEL_LIMITE.x;
+  const dz = avatar.position.z - CENTRO_DEL_LIMITE.z;
+  const radio = Math.hypot(dx, dz);
   estado.enElBorde = radio > LIMITE - 0.5;
   if (radio > LIMITE) {
-    avatar.position.x *= LIMITE / radio;
-    avatar.position.z *= LIMITE / radio;
+    avatar.position.x = CENTRO_DEL_LIMITE.x + (dx * LIMITE) / radio;
+    avatar.position.z = CENTRO_DEL_LIMITE.z + (dz * LIMITE) / radio;
   }
-  if (estabaEnSuelo && !estado.enSuelo && estado.caida <= 0) pegarAlSuelo(avatar.position, estado, bvh, dt);
+  if (estabaEnSuelo && !estado.enSuelo && estado.caida <= 0 && estado.agarre <= 0)
+    pegarAlSuelo(avatar.position, estado, bvh, dt);
   if (estado.enSuelo) {
     if (estado.tiempoEnElAire > 0.2 && estado.impacto < -3)
       estado.desfase -= Math.min(0.12, -estado.impacto * 0.012);
@@ -243,10 +379,20 @@ export function animarAvatar(avatar, estado, dt, reducirMovimiento) {
     estado.desfase *= Math.exp(-dt * 14);
     animarPersonaje(
       personaje,
-      { rapidez: estado.rapidez, aire: estado.aire, reducir: reducirMovimiento },
+      {
+        rapidez: estado.rapidez,
+        aire: estado.aire,
+        reducir: reducirMovimiento,
+        saludar: estado.saludo > 0,
+        sentado: estado.sentado ? 1 : 0,
+      },
       dt,
     );
-    animarCara(personaje, { alegria: 0.3, reducir: reducirMovimiento }, dt);
+    animarCara(
+      personaje,
+      { alegria: 0.3, expresion: estado.aire > 0.5 ? 'sorpresa' : null, reducir: reducirMovimiento },
+      dt,
+    );
     personaje.grupo.position.y = reducirMovimiento ? 0 : estado.desfase;
     personaje.grupo.rotation.z = estado.ladeo * 0.6;
     return;

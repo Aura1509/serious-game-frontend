@@ -112,6 +112,45 @@ export function rodarSilla(silla, distancia) {
   }
 }
 
+export function crearMuletas() {
+  const metal = new THREE.MeshStandardMaterial({ color: '#b9c0c8', metalness: 0.85, roughness: 0.32 });
+  const negro = new THREE.MeshStandardMaterial({ color: '#16171a', roughness: 0.8 });
+  const grupo = new THREE.Group();
+  grupo.name = 'Muletas';
+  for (const lado of [-1, 1]) {
+    const x = lado * 0.07;
+    const tubos = mergeGeometries([
+      tubo(v(x, 0.03, 0), v(x, 0.97, 0), 0.011),
+      new THREE.TorusGeometry(0.045, 0.006, 6, 16, Math.PI * 1.3)
+        .rotateX(Math.PI / 2)
+        .rotateY(-Math.PI * 0.65)
+        .translate(x, 0.95, 0.02),
+    ]);
+    const gomas = mergeGeometries([
+      tubo(v(x, 0.8, 0), v(x, 0.8, 0.11), 0.012),
+      new THREE.CylinderGeometry(0.02, 0.016, 0.035, 10).translate(x, 0.018, 0),
+    ]);
+    grupo.add(new THREE.Mesh(tubos, metal), new THREE.Mesh(gomas, negro));
+  }
+  grupo.traverse((parte) => {
+    if (parte.isMesh) parte.castShadow = true;
+  });
+  return { grupo };
+}
+
+export function crearAudifono() {
+  const carcasa = new THREE.MeshStandardMaterial({ color: '#e9d2bd', roughness: 0.5 });
+  const negro = new THREE.MeshStandardMaterial({ color: '#16171a', roughness: 0.8 });
+  const grupo = new THREE.Group();
+  grupo.name = 'Audifono';
+  grupo.add(
+    new THREE.Mesh(new THREE.TorusGeometry(0.013, 0.0038, 6, 10, Math.PI).rotateY(Math.PI / 2), carcasa),
+    new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.024, 0.011).translate(0, -0.007, -0.013), carcasa),
+    new THREE.Mesh(new THREE.SphereGeometry(0.005, 8, 6).translate(0, -0.002, 0.013), negro),
+  );
+  return grupo;
+}
+
 export function crearBaston() {
   const blanco = new THREE.MeshStandardMaterial({ color: '#f3f3f0', roughness: 0.35 });
   const rojo = new THREE.MeshStandardMaterial({ color: '#c4161c', roughness: 0.4 });

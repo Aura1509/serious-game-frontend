@@ -1,3 +1,5 @@
+import { regionesDe } from '../src/ejecucion/lector.js';
+import { ESTILO_ETIQUETAS } from '../src/ejecucion/sandbox.js';
 import { describe, expect, it } from 'vitest';
 import { evaluar } from '../src/evaluador/plantillas.js';
 import { componerRetroalimentacion } from '../src/retroalimentacion/mensajes.js';
@@ -63,5 +65,34 @@ describe('reto H1: de div a semántica', () => {
       .replace('<div class="botones">', '<article class="botones">')
       .replace('</div>', '</article>');
     expect(revisar(botonesEnArticle).mensajes).toEqual([mensaje((c) => c.etiqueta === 'div')]);
+  });
+});
+
+describe('H1 con el lector de pantalla', () => {
+  it('el panel del lector reconoce las regiones a medida que aparecen', async () => {
+    const H1 = (await import('../data/retos/html/H1.json')).default;
+    expect(H1.lector).toBe(true);
+    const base = regionesDe(H1.base.html);
+    expect(base.regiones.filter((region) => region.presente)).toHaveLength(0);
+    expect(base.contenidos).toHaveLength(0);
+    const solucion = regionesDe(H1.solucion.html);
+    expect(solucion.regiones.map((region) => [region.nombre, region.presente])).toEqual([
+      ['Banner', true],
+      ['Navegación', true],
+      ['Contenido principal', true],
+      ['Complementario', true],
+      ['Información de contacto', true],
+    ]);
+    expect(solucion.contenidos.map((contenido) => contenido.nombre).sort()).toEqual(['Artículo', 'Sección']);
+    const parcial = regionesDe('<header><h1>Cartelera</h1></header><div class="nav"></div><main></main>');
+    expect(parcial.regiones.filter((region) => region.presente).map((region) => region.etiqueta)).toEqual([
+      'header',
+      'main',
+    ]);
+    expect(regionesDe('<main><article><header>x</header></article></main>').regiones[0].presente).toBe(false);
+  });
+
+  it('las regiones con significado se encienden con un contorno luminoso en el tablero', () => {
+    expect(ESTILO_ETIQUETAS).toMatch(/:where\(header,nav,main,article,section,aside,footer\)\{box-shadow/);
   });
 });

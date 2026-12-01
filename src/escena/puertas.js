@@ -69,7 +69,9 @@ export function prepararPuertas(escena) {
   });
 }
 
-export function animarPuertas(puertas, posiciones, dt, reducirMovimiento) {
+export const edificioDePuerta = (puerta) => puerta.objeto.name.split('_')[0];
+
+export function animarPuertas(puertas, posiciones, dt, reducirMovimiento, cerrados = []) {
   for (const puerta of puertas) {
     centro.copy(puerta.centro);
     const cerca = posiciones.some((posicion) => {
@@ -77,7 +79,7 @@ export function animarPuertas(puertas, posiciones, dt, reducirMovimiento) {
       const dz = posicion.z - centro.z;
       return dx * dx + dz * dz < ALCANCE * ALCANCE && Math.abs(posicion.y - centro.y) < 2.5;
     });
-    const objetivo = cerca ? 1 : 0;
+    const objetivo = cerca && !cerrados.includes(edificioDePuerta(puerta)) ? 1 : 0;
     puerta.abierta = reducirMovimiento
       ? objetivo
       : puerta.abierta + (objetivo - puerta.abierta) * (1 - Math.exp(-dt * 5));

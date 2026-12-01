@@ -9,17 +9,52 @@
       "type": "string",
       "description": "Identificador de la matriz de retos (Tabla 12), por ejemplo H1 o CF."
     },
-    "edificio": { "enum": ["html", "css", "js", "ia", "cupula"] },
-    "lugar": { "type": "string" },
-    "titulo": { "type": "string" },
-    "contenido": { "type": "string", "description": "Contenido de la Tabla 5 que trabaja el reto." },
-    "ra": { "type": "string", "pattern": "^RA-F[1-5]" },
-    "complemento": { "type": "boolean" },
-    "editable": { "enum": ["html", "css", "js"], "description": "Capa que el estudiante modifica." },
+    "edificio": {
+      "enum": ["html", "css", "js", "ia", "cupula"]
+    },
+    "lugar": {
+      "type": "string"
+    },
+    "titulo": {
+      "type": "string"
+    },
+    "contenido": {
+      "type": "string",
+      "description": "Contenido de la Tabla 5 que trabaja el reto."
+    },
+    "ra": {
+      "type": "string",
+      "pattern": "^RA-F[1-5]"
+    },
+    "complemento": {
+      "type": "boolean"
+    },
+    "editable": {
+      "enum": ["html", "css", "js"],
+      "description": "Capa que el estudiante modifica."
+    },
+    "lectura": {
+      "type": "boolean",
+      "description": "Si es true, el panel muestra el botón Escuchar, que lee la cartelera como un lector de pantalla con la voz del navegador."
+    },
+    "lector": {
+      "type": "boolean",
+      "description": "Si es true, el panel muestra la tarjeta «Lo que reconoce el lector de pantalla»: las regiones (banner, navegación, contenido principal, artículos y secciones con su título, complementario e información de contacto) que reconoce en el código mientras el estudiante escribe, con ✓ en las que también tiene la solución."
+    },
     "base": {
       "type": "object",
       "description": "Estructura base que entrega el juego (RP-08).",
-      "properties": { "html": { "type": "string" }, "css": { "type": "string" }, "js": { "type": "string" } }
+      "properties": {
+        "html": {
+          "type": "string"
+        },
+        "css": {
+          "type": "string"
+        },
+        "js": {
+          "type": "string"
+        }
+      }
     },
     "partes": {
       "type": "array",
@@ -29,7 +64,10 @@
         "type": "object",
         "required": ["teoria", "consigna", "criterios"],
         "properties": {
-          "teoria": { "type": "string", "description": "Explicación previa del robot (RP-07)." },
+          "teoria": {
+            "type": "string",
+            "description": "Explicación previa del robot (RP-07)."
+          },
           "consigna": {
             "type": "string",
             "description": "Lo que debe hacer el estudiante, en cinco oraciones o menos (RF-05, RNF-06)."
@@ -41,14 +79,102 @@
               "type": "object",
               "required": ["tipo", "mensaje"],
               "properties": {
-                "tipo": { "enum": ["existe", "no-existe", "cantidad", "texto", "estilo", "contenedor"] },
-                "selector": { "type": "string" },
+                "tipo": {
+                  "enum": [
+                    "existe",
+                    "no-existe",
+                    "cantidad",
+                    "texto",
+                    "orden",
+                    "estilo",
+                    "contenedor",
+                    "atributo",
+                    "ancla",
+                    "alternativo",
+                    "clic"
+                  ]
+                },
+                "selector": {
+                  "type": "string"
+                },
                 "valor": {},
-                "contiene": { "type": "string" },
-                "propiedad": { "type": "string" },
+                "minimo": {
+                  "type": "integer",
+                  "description": "En cantidad, mínimo de elementos del selector. En alternativo, mínimo de caracteres del alt (10 si no se indica)."
+                },
+                "maximo": {
+                  "type": "integer",
+                  "description": "En cantidad, máximo de elementos del selector."
+                },
+                "contiene": {
+                  "type": "string",
+                  "description": "En texto y clic, fragmento que debe tener el texto. En ancla, fragmento que debe tener el elemento destino del enlace."
+                },
+                "textos": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "En orden, fragmentos que los elementos del selector deben contener en ese orden."
+                },
+                "rotulo": {
+                  "type": "string",
+                  "description": "En ancla, texto exacto del enlace que se revisa; sin él se revisan todos los del selector."
+                },
+                "internos": {
+                  "type": "boolean",
+                  "description": "En ancla, exige que los enlaces sean anclas de la misma página (href que empieza por #)."
+                },
+                "mensajeSinHref": {
+                  "type": "string",
+                  "description": "En ancla, mensaje si el enlace no tiene href o está vacío. Admite {texto} y {href}."
+                },
+                "mensajeRuta": {
+                  "type": "string",
+                  "description": "En ancla con internos o contiene, mensaje si el href no es un ancla. Admite {texto} y {href}."
+                },
+                "mensajeSinDestino": {
+                  "type": "string",
+                  "description": "En ancla, mensaje si ningún elemento tiene el id del href. Admite {texto} y {href}."
+                },
+                "mensajeOtroDestino": {
+                  "type": "string",
+                  "description": "En ancla con contiene, mensaje si el destino existe pero no contiene ese texto. Admite {texto} y {href}."
+                },
+                "mensajeVacio": {
+                  "type": "string",
+                  "description": "En alternativo, mensaje si la imagen no tiene alt o está vacío. Admite {alt} y {archivo}."
+                },
+                "mensajeArchivo": {
+                  "type": "string",
+                  "description": "En alternativo, mensaje si el alt parece un nombre de archivo. Admite {alt} y {archivo}."
+                },
+                "mensajePrefijo": {
+                  "type": "string",
+                  "description": "En alternativo, mensaje si el alt empieza por «imagen», «foto» o similares. Admite {alt} y {archivo}."
+                },
+                "mensajeCorto": {
+                  "type": "string",
+                  "description": "En alternativo, mensaje si el alt tiene menos caracteres que minimo. Admite {alt} y {archivo}."
+                },
+                "exacto": {
+                  "type": "boolean",
+                  "description": "En texto y clic, compara el texto completo del elemento (sin espacios a los lados) en vez de buscar contiene dentro de él."
+                },
+                "propiedad": {
+                  "type": "string"
+                },
                 "etiqueta": {
                   "enum": ["article", "section", "div"],
                   "description": "Contenedor esperado en el tipo contenedor."
+                },
+                "atributo": {
+                  "type": "string",
+                  "description": "En el tipo atributo, nombre del atributo que todos los elementos del selector deben tener con un valor no vacío."
+                },
+                "objetivo": {
+                  "type": "string",
+                  "description": "En el tipo clic, selector del elemento cuyo texto se comprueba después de hacer clic en selector."
                 },
                 "grupo": {
                   "type": "string",
@@ -56,22 +182,34 @@
                 },
                 "mensaje": {
                   "type": "string",
-                  "description": "Retroalimentación si el criterio no se cumple (RF-04)."
+                  "description": "Retroalimentación si el criterio no se cumple (RF-04). En ancla y alternativo se usa cuando no hay un mensaje más específico."
                 }
               }
             }
           },
-          "exito": { "type": "string", "description": "Mensaje al superar la parte." },
+          "exito": {
+            "type": "string",
+            "description": "Mensaje al superar la parte."
+          },
           "ejemplo": {
             "type": "object",
             "description": "Ejemplo animado de la teoría (RP-07): el robot muestra el código antes y después.",
             "required": ["antes", "despues"],
-            "properties": { "antes": { "type": "string" }, "despues": { "type": "string" } }
+            "properties": {
+              "antes": {
+                "type": "string"
+              },
+              "despues": {
+                "type": "string"
+              }
+            }
           },
           "pistas": {
             "type": "array",
             "description": "Pistas del robot, de la más general a la respuesta exacta. Se desbloquea una por intento (RL-06).",
-            "items": { "type": "string" }
+            "items": {
+              "type": "string"
+            }
           }
         }
       }
@@ -79,8 +217,83 @@
     "solucion": {
       "type": "object",
       "description": "Solución esperada. Las pruebas comprueban que supera todas las partes.",
-      "properties": { "html": { "type": "string" }, "css": { "type": "string" }, "js": { "type": "string" } }
+      "properties": {
+        "html": {
+          "type": "string"
+        },
+        "css": {
+          "type": "string"
+        },
+        "js": {
+          "type": "string"
+        }
+      }
     },
-    "variantes": { "type": "array", "description": "Banco de variantes de dificultad equivalente (RF-08)." }
+    "variantes": {
+      "type": "array",
+      "minItems": 3,
+      "description": "Banco de variantes de dificultad equivalente (RF-08). El reto elige una al azar al abrirse y otra distinta al reiniciar. Cada variante reemplaza la base y las pistas de la parte; en el reto final HF, su base es la cartelera sin las etiquetas que cayeron en el cortocircuito.",
+      "items": {
+        "type": "object",
+        "required": ["nombre", "base", "caidas"],
+        "properties": {
+          "nombre": {
+            "type": "string"
+          },
+          "base": {
+            "type": "object",
+            "description": "Capas que reemplazan a las de base del reto en esta variante (al menos la editable).",
+            "properties": {
+              "html": {
+                "type": "string"
+              },
+              "css": {
+                "type": "string"
+              },
+              "js": {
+                "type": "string"
+              }
+            }
+          },
+          "caidas": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            },
+            "description": "Piezas que perdió la variante, tal como se muestran al estudiante (por ejemplo «<nav>» y «</nav>»), sin decir dónde iban. El panel las muestra como fichas caídas al piso."
+          },
+          "pistas": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Pistas graduales de la variante, una por intento: la zona de la pantalla donde falta algo, el tipo de etiqueta y la etiqueta exacta. Reemplazan a las de la parte."
+          },
+          "solucion": {
+            "type": "object",
+            "description": "Solución de la variante. Si falta, se usa la del reto.",
+            "properties": {
+              "html": {
+                "type": "string"
+              },
+              "css": {
+                "type": "string"
+              },
+              "js": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "repaso": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Frases cortas que el robot dice antes del cortocircuito en un reto final con variantes (HF). Opcional."
+    }
   }
 }
